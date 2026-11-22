@@ -70,6 +70,7 @@ export function RepositoryHeader({
           </div>
           <RepositoryActions
             fingerprint={fingerprint}
+            name={name}
             path={path}
             downloadRef={showDownload ? currentRef || 'HEAD' : undefined}
             isOwner={isOwner}

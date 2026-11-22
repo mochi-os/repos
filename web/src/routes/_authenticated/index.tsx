@@ -172,6 +172,7 @@ function RepositoryHomePage({ data }: { data: InfoResponse }) {
           </div>
           <RepositoryActions
             fingerprint={fingerprint}
+            name={name}
             path={data.path || ''}
             downloadRef={
               (tab ?? 'files') === 'files'
