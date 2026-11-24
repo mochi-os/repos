@@ -19,7 +19,7 @@
 	"execute": ["lib/recommendations.star", "repositories.star"],
 
 	"database": {
-		"schema": 3,
+		"schema": 4,
 		"file": "repositories.db",
 		"create": {"function": "database_create"},
 		"upgrade": {"function": "database_upgrade"},
@@ -76,7 +76,7 @@
 		":repository/-/tree": {"function": "action_tree", "public": true, "read": true},
 		":repository/-/tree/*treepath": {"function": "action_tree", "public": true, "read": true},
 		":repository/-/blob/*blobpath": {"function": "action_blob", "public": true, "read": true},
-		":repository/-/archive/:format": {"function": "action_archive", "public": true, "read": true},
+		":repository/-/archive/:format": {"function": "action_archive", "public": true, "read": true}, // asset-ok: a download the client fetches with its app token
 
 		":repository/git/*path": {"feature": "git", "public": true},
 

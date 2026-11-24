@@ -179,6 +179,7 @@ function RepositoryHomePage({ data }: { data: InfoResponse }) {
                 ? data.default_branch || 'HEAD'
                 : undefined
             }
+            allowRead={data.allow_read}
             subscription={data.remote ? { repoId: data.id!, name } : undefined}
           />
         </div>

@@ -51,6 +51,13 @@ def database_upgrade(version):
         for row in mochi.db.rows("select id, server from repositories where owner=0 and server!=''") or []:
             if mochi.text.valid(row["server"], "peer"):
                 mochi.db.execute("update repositories set server=? where id=?", "p2p/" + row["server"], row["id"])
+    if version == 4:
+        # "+" decides before "*", so "+" given no access on a repository
+        # anyone may read kept every signed-in non-member out while anyone
+        # signed out read it: its rules go (access_widen). A group's no access
+        # is already the single "*" deny core takes as a veto.
+        for row in mochi.db.rows("select id from repositories where owner=1") or []:
+            access_widen(row["id"])
 
 # Database schema
 def database_create():
@@ -256,7 +263,8 @@ def action_info_class(a):
         # request, so every row is theirs or one they subscribed to.
         repos = mochi.db.rows("select id, name, path, description, default_branch, size, owner, server, created, updated from repositories")
     else:
-        # Anonymous users see only local repositories with public read access
+        # Anonymous users see only local repositories with public read access.
+        # access-ok: the rows are the route owner's own (owner=1), and each is kept below only if allowed(None, id, "read")
         repos = mochi.db.rows("select id, name, path, description, default_branch, size, owner, server, created, updated from repositories where owner=1")
         if repos:
             visible = []
@@ -287,6 +295,14 @@ def get_repo(a):
     # Try to find by fingerprint
     repo = mochi.db.row("select * from repositories where fingerprint = ?", repo_param)
     return repo
+
+# A subscribed copy (owner=0) is the caller's row for someone else's
+# repository, and nothing administers or writes a repository through one. On a
+# route the owner's server resolves, the owner's access rules and git data sit
+# under the action, so a row made by subscribing would otherwise be all that
+# stood between a reader and both.
+def subscribed(repo):
+    return repo.get("owner", 1) == 0
 
 # Idle time without metadata from a subscribed repository's owner before the
 # next view re-subscribes (the owner may have pruned us). Matches core's
@@ -674,6 +690,8 @@ def action_settings_set(a):
     repo = get_repo(a)
     if not repo:
         return a.error.label(404, "errors.repository_not_found")
+    if subscribed(repo):
+        return a.error.label(403, "errors.access_denied")
 
     if not check_write_access(a, repo["id"]):
         return a.error.label(403, "errors.access_denied")
@@ -725,16 +743,16 @@ def action_settings_set(a):
         params.append(repo["id"])
         mochi.db.execute("update repositories set " + ", ".join(updates) + " where id = ?", *params)
 
-        # Broadcast update to subscribers (only for owned repos)
-        if repo.get("owner", 1) == 1:
-            updated_repo = mochi.db.row("select * from repositories where id = ?", repo["id"])
-            if updated_repo:
-                broadcast_update(updated_repo)
+        # Broadcast update to subscribers: a subscribed copy was refused above
+        updated_repo = mochi.db.row("select * from repositories where id = ?", repo["id"])
+        if updated_repo:
+            broadcast_update(updated_repo)
 
     # Update public read access
     owner_id = a.user.identity.id if a.user and a.user.identity else ""
     if allow_read == "true":
         mochi.access.allow("*", "repository/" + repo["id"], "read", owner_id)
+        access_widen(repo["id"])
     elif allow_read == "false":
         mochi.access.deny("*", "repository/" + repo["id"], "read", owner_id)
 
@@ -749,6 +767,8 @@ def action_rename(a):
     repo = get_repo(a)
     if not repo:
         return a.error.label(404, "errors.repository_not_found")
+    if subscribed(repo):
+        return a.error.label(403, "errors.access_denied")
 
     if not check_admin_access(a, repo["id"]):
         return a.error.label(403, "errors.access_denied")
@@ -783,13 +803,14 @@ def action_delete(a):
     repo = get_repo(a)
     if not repo:
         return a.error.label(404, "errors.repository_not_found")
+    if subscribed(repo):
+        return a.error.label(403, "errors.access_denied")
 
     if not check_admin_access(a, repo["id"]):
         return a.error.label(403, "errors.access_denied")
 
-    # Unconditional: check_admin_access above needs a local entity or an admin
-    # grant, and a subscription has neither, so only an owned repository reaches
-    # here. This was written as `if owner == 1`, which could never be false.
+    # Unconditional: a subscribed copy is refused above and check_admin_access
+    # passes only the entity's owner, so only an owned repository reaches here.
     broadcast_deleted(repo)
 
     # Delete subscribers
@@ -867,6 +888,8 @@ def action_access_set(a):
     repo = get_repo(a)
     if not repo:
         return a.error.label(404, "errors.repository_not_found")
+    if subscribed(repo):
+        return a.error.label(403, "errors.access_denied")
 
     if not check_admin_access(a, repo["id"]):
         return a.error.label(403, "errors.access_denied")
@@ -880,17 +903,21 @@ def action_access_set(a):
     if permission not in ["read", "write", "none"]:
         return a.error.label(400, "errors.invalid_permission")
 
-    # A grant names one identity or one group, with one exception: "*" is the
-    # public-read subject the Access tab renders as "Anyone", and setting it to
-    # "No access" is how a repository is made private. It stays refused for
-    # "write", where it would match the empty identity of an anonymous caller
-    # and mean anonymous push. "+" and "#..." roles are not this action's to
-    # hand out.
-    if subject == "*":
+    # A grant names one identity, one of the owner's groups, or one of the two
+    # subjects the Access tab offers as "Anyone" ("*") and "Authenticated
+    # users" ("+"); setting "*" to "No access" is how a repository is made
+    # private. Neither of those two takes "write": "*" matches the empty
+    # identity of an anonymous caller, so it would mean anonymous push, and "+"
+    # would let every signed-in person push. "#..." roles are not this action's
+    # to hand out.
+    if subject in ("*", "+"):
         if permission == "write":
             return a.error.label(400, "errors.invalid_subject")
     elif subject.startswith("@"):
-        if not mochi.text.valid(subject[1:], "entity"):
+        # A group's id is a mochi.uid(), not an entity id, and it has to be one
+        # of the owner's groups: core matches a caller against those.
+        group = subject[1:]
+        if not mochi.text.valid(group, "id") or not mochi.group.get(group):
             return a.error.label(400, "errors.invalid_subject")
     elif not mochi.text.valid(subject, "entity"):
         return a.error.label(400, "errors.invalid_subject")
@@ -898,16 +925,28 @@ def action_access_set(a):
     resource = "repository/" + repo["id"]
     granter = a.user.identity.id if a.user and a.user.identity else ""
 
-    # Revoke all existing rules for this subject first
-    for op in ["read", "write", "*"]:
-        mochi.access.revoke(subject, resource, op)
-
-    # Set the new permission
-    if permission == "none":
-        # Deny all access
-        mochi.access.deny(subject, resource, "*", granter)
+    if permission == "none" and subject.startswith("@") and hasattr(mochi.access, "replace"):
+        # A group's "No access" is its "*" deny, which core takes as a veto
+        # over every group's grant on the repository; in one write, so a
+        # failure part way cannot leave the group with some of its rules or
+        # none.
+        mochi.access.replace(subject, resource, {"*": False}, granter)
     else:
-        mochi.access.allow(subject, resource, permission, granter)
+        # Revoke all existing rules for this subject first
+        for op in ["read", "write", "*"]:
+            mochi.access.revoke(subject, resource, op)
+
+        # Set the new permission
+        if permission != "none":
+            mochi.access.allow(subject, resource, permission, granter)
+        elif subject != "+" or not allowed(None, repo["id"], "read"):
+            # Deny all access. Not "+" while anyone may read: its rules go
+            # instead (access_widen).
+            mochi.access.deny(subject, resource, "*", granter)
+
+    # Anyone may now read, so a "+" given no access before goes.
+    if subject == "*" and permission == "read":
+        access_widen(repo["id"])
 
     return {"data": {"success": True}}
 
@@ -916,6 +955,8 @@ def action_access_revoke(a):
     repo = get_repo(a)
     if not repo:
         return a.error.label(404, "errors.repository_not_found")
+    if subscribed(repo):
+        return a.error.label(403, "errors.access_denied")
 
     if not check_admin_access(a, repo["id"]):
         return a.error.label(403, "errors.access_denied")
@@ -993,6 +1034,8 @@ def action_branch_create(a):
     repo = get_repo(a)
     if not repo:
         return a.error.label(404, "errors.repository_not_found")
+    if subscribed(repo):
+        return a.error.label(403, "errors.access_denied")
     if not check_write_access(a, repo["id"]):
         return a.error.label(403, "errors.access_denied")
 
@@ -1020,6 +1063,8 @@ def action_branch_delete(a):
     repo = get_repo(a)
     if not repo:
         return a.error.label(404, "errors.repository_not_found")
+    if subscribed(repo):
+        return a.error.label(403, "errors.access_denied")
     if not check_write_access(a, repo["id"]):
         return a.error.label(403, "errors.access_denied")
 
@@ -1821,6 +1866,20 @@ levels = ["read", "write"]
 def allowed(subject, repo_id, level):
     return mochi.access.check.any(subject, "repository/" + repo_id, levels[levels.index(level):])
 
+# access_widen(repo_id): while anyone may read the repository, drop "+"'s "No
+# access", rules that allow nothing. "+" decides before "*", so its "*" deny
+# kept every signed-in non-member out of a repository anyone signed out could
+# read; without it "+" falls through to "*"'s read, as the Access tab, which
+# then lists "Anyone" alone, shows.
+def access_widen(repo_id):
+    if not allowed(None, repo_id, "read"):
+        return
+    resource = "repository/" + repo_id
+    rules = [rule for rule in (mochi.access.list.resource(resource) or []) if rule.get("subject") == "+"]
+    if rules and not any([rule.get("grant") for rule in rules]):
+        for rule in rules:
+            mochi.access.revoke("+", resource, rule["operation"])
+
 def check_read_access(a, repo_id):
     """Check if user has read access to repository"""
     # Pass None for anonymous users - "*" would be treated as a logged-in user
@@ -1846,7 +1905,9 @@ def check_admin_access(a, repo_id):
     """Check if user may administer the repository: its owner, and nobody else"""
     if not a.user or not a.user.identity:
         return False
-    return mochi.entity.get(repo_id) != None
+    # mochi.entity.get answers the caller's own rows for the id: a list that is
+    # empty for anyone but the owner, and never None.
+    return len(mochi.entity.get(repo_id)) > 0
 
 # Helper: Create P2P message headers
 def headers(from_id, to_id, event):

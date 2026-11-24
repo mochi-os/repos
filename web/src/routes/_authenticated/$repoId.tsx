@@ -131,6 +131,7 @@ function RepositoryPage() {
             path={data.path || ''}
             downloadRef={data.default_branch || 'HEAD'}
             isOwner={data.isAdmin}
+            allowRead={data.allow_read}
             subscription={
               data.remote ? { repoId: data.id || data.repoId, name } : undefined
             }

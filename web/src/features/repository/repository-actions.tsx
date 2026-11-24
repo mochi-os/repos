@@ -20,6 +20,8 @@ interface RepositoryActionsProps {
   downloadRef?: string
   /** Owners get Share. */
   isOwner?: boolean
+  /** Anyone may read the repository, so Clone offers the plain address. */
+  allowRead?: boolean
   /** Set for a subscribed repository, which is what offers Unsubscribe. */
   subscription?: { repoId: string; name: string }
 }
@@ -34,11 +36,16 @@ export function RepositoryActions({
   path,
   downloadRef,
   isOwner,
+  allowRead,
   subscription,
 }: RepositoryActionsProps) {
   return (
     <div className='flex shrink-0 items-center gap-2'>
-      <CloneDialog repoPath={path} fingerprint={fingerprint} />
+      <CloneDialog
+        repoPath={path}
+        fingerprint={fingerprint}
+        allowRead={allowRead}
+      />
       {downloadRef && <DownloadDropdown gitRef={downloadRef} />}
       <RepositoryShareButton
         fingerprint={fingerprint}

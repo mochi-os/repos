@@ -64,6 +64,8 @@ interface TokenListResponse {
 interface CloneDialogProps {
   repoPath: string
   fingerprint: string
+  /** The repository's info says anyone may read it: cloning needs no token. */
+  allowRead?: boolean
 }
 
 type DialogView = 'loading' | 'clone' | 'manage' | 'create'
@@ -79,7 +81,11 @@ function cloneTarget(path: string) {
   return safe ? path : 'repo'
 }
 
-export function CloneDialog({ repoPath, fingerprint }: CloneDialogProps) {
+export function CloneDialog({
+  repoPath,
+  fingerprint,
+  allowRead,
+}: CloneDialogProps) {
   const { t } = useLingui()
   const { formatTimestamp } = useFormat()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
@@ -90,6 +96,10 @@ export function CloneDialog({ repoPath, fingerprint }: CloneDialogProps) {
   const [newTokenName, setNewTokenName] = useState('')
   const [newToken, setNewToken] = useState<string | null>(null)
   const [tokenExisting, setTokenExisting] = useState(false)
+  // Whether the command shown was asked for with a token. The user's token
+  // reaches every repository they can, so it is minted only when they ask for
+  // one or the repository cannot be cloned without.
+  const [tokenAsked, setTokenAsked] = useState(false)
   const [deleteHash, setDeleteHash] = useState<string | null>(null)
   const queryClient = useQueryClient()
 
@@ -147,24 +157,11 @@ export function CloneDialog({ repoPath, fingerprint }: CloneDialogProps) {
     },
   })
 
-  const handleOpen = async (isOpen: boolean) => {
-    setOpen(isOpen)
-    if (!isOpen) {
-      // Reset state when closing
-      setView('loading')
-      setCloneCommand(null)
-      setCopied(false)
-      setNewTokenName('')
-      setNewToken(null)
-      return
-    }
-    // Anonymous viewers get a credential-less public clone URL
-    if (!isAuthenticated) {
-      setCloneCommand(buildCloneUrl(null))
-      setView('clone')
-      return
-    }
-    // Fetch token status on open
+  // The clone command with the user's token for this repository, minted the
+  // first time. A failure leaves the plain command where there is one to
+  // fall back to, and closes the dialog where there is not.
+  const requestToken = async () => {
+    setTokenAsked(true)
     setView('loading')
     try {
       // ensure, not create: create mints a permanent credential on every call;
@@ -178,8 +175,36 @@ export function CloneDialog({ repoPath, fingerprint }: CloneDialogProps) {
       setView('clone')
     } catch (error) {
       toast.error(getErrorMessage(error, t`Failed to get token`))
-      setOpen(false)
+      if (allowRead === true) {
+        setTokenAsked(false)
+        setCloneCommand(buildCloneUrl(null))
+        setView('clone')
+      } else {
+        setOpen(false)
+      }
     }
+  }
+
+  const handleOpen = async (isOpen: boolean) => {
+    setOpen(isOpen)
+    if (!isOpen) {
+      // Reset state when closing
+      setView('loading')
+      setCloneCommand(null)
+      setCopied(false)
+      setNewTokenName('')
+      setNewToken(null)
+      setTokenAsked(false)
+      return
+    }
+    // Anonymous viewers, and anyone on a repository anyone may read, get the
+    // credential-less clone URL.
+    if (!isAuthenticated || allowRead === true) {
+      setCloneCommand(buildCloneUrl(null))
+      setView('clone')
+      return
+    }
+    await requestToken()
   }
 
   const handleCopy = async () => {
@@ -303,7 +328,13 @@ export function CloneDialog({ repoPath, fingerprint }: CloneDialogProps) {
                   )}
                 </Button>
               </div>
-              {isAuthenticated && (
+              {isAuthenticated && !tokenAsked && (
+                <Button variant='outline' onClick={() => void requestToken()}>
+                  <Key className='h-4 w-4' />
+                  <Trans>Clone with a token</Trans>
+                </Button>
+              )}
+              {isAuthenticated && tokenAsked && (
                 <p className='text-muted-foreground text-sm'>
                   {tokenExisting ? (
                     <Trans>

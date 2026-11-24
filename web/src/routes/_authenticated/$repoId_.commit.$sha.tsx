@@ -89,6 +89,7 @@ function CommitPage() {
           activeTab='commits'
           isOwner={data.isAdmin}
           isRemote={data.remote}
+          allowRead={data.allow_read}
           server={data.server}
           currentRef={sha}
         >
