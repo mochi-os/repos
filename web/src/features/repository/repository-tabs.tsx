@@ -55,6 +55,7 @@ interface RepositoryTabsProps {
   description?: string
   allowRead?: boolean
   privacy?: string
+  writers?: string
   isOwner?: boolean
   activeTab: RepositoryTabId
   onTabChange: (tab: RepositoryTabId) => void
@@ -71,6 +72,7 @@ export function RepositoryTabs({
   description,
   allowRead,
   privacy,
+  writers,
   isOwner,
   activeTab,
   onTabChange,
@@ -167,6 +169,7 @@ export function RepositoryTabs({
             defaultBranch={defaultBranch}
             allowRead={allowRead}
             privacy={privacy}
+            writers={writers}
           />
         )}
         {activeTab === 'access' && isOwner && (
@@ -225,9 +228,10 @@ interface GeneralSettingsTabProps {
   defaultBranch: string
   allowRead?: boolean
   privacy?: string
+  writers?: string
 }
 
-function GeneralSettingsTab({
+export function GeneralSettingsTab({
   repoId,
   fingerprint,
   name: initialName,
@@ -236,6 +240,7 @@ function GeneralSettingsTab({
   defaultBranch: initialDefaultBranch,
   allowRead: initialAllowRead,
   privacy: initialPrivacy,
+  writers: initialWriters,
 }: GeneralSettingsTabProps) {
   const { t } = useLingui()
   const navigate = useNavigate()
@@ -248,6 +253,7 @@ function GeneralSettingsTab({
   )
   const [allowRead, setAllowRead] = useState(initialAllowRead !== false)
   const [privacy, setPrivacy] = useState(initialPrivacy !== 'private')
+  const [creator, setCreator] = useState(initialWriters === 'creator')
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
 
   // Inline edit state for name
@@ -440,6 +446,22 @@ function GeneralSettingsTab({
       )
     } catch {
       setPrivacy(!value)
+    }
+  }
+
+  const handleCreatorChange = async (value: boolean) => {
+    setCreator(value)
+    try {
+      await toastAction(
+        updateSetting.mutateAsync({ writers: value ? 'creator' : 'access' }),
+        {
+          loading: t`Saving settings...`,
+          success: t`Settings saved`,
+          error: (e) => getErrorMessage(e, t`Failed to save setting`),
+        }
+      )
+    } catch {
+      setCreator(!value)
     }
   }
 
@@ -685,6 +707,18 @@ function GeneralSettingsTab({
           id='settings-allow-read'
           checked={allowRead}
           onCheckedChange={(value) => void handleAllowReadChange(value)}
+          loading={updateSetting.isPending}
+        />
+      </div>
+
+      <div className='flex items-center justify-between py-4'>
+        <Label htmlFor='settings-creator' className='text-base'>
+          <Trans>Only the creator of a branch or tag may write to it</Trans>
+        </Label>
+        <Switch
+          id='settings-creator'
+          checked={creator}
+          onCheckedChange={(value) => void handleCreatorChange(value)}
           loading={updateSetting.isPending}
         />
       </div>

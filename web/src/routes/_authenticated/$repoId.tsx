@@ -149,6 +149,7 @@ function RepositoryPage() {
           description={data.description}
           allowRead={data.allow_read}
           privacy={data.privacy}
+          writers={data.writers}
           isOwner={data.isAdmin}
           activeTab={tab ?? 'files'}
           onTabChange={setActiveTab}

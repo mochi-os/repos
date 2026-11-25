@@ -32,6 +32,9 @@ export interface InfoResponse {
   updated?: string
   allow_read?: boolean
   privacy?: string
+  // Who may write to a branch: 'access' (anyone with write access) or
+  // 'creator' (the branch's creator and the owner). Given to the owner only.
+  writers?: string
   isAdmin?: boolean
   owner?: number
   server?: string

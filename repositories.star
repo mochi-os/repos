@@ -582,6 +582,9 @@ def action_info_entity(a):
                 allow_read = True
                 break
 
+    # Who may write to a branch is the owner's setting, shown only to them.
+    admin = check_admin_access(a, repo["id"])
+
     return {"data": {
         "entity": True,
         "id": repo["id"],
@@ -595,7 +598,8 @@ def action_info_entity(a):
         "updated": repo["updated"],
         "allow_read": allow_read,
         "privacy": privacy,
-        "isAdmin": check_admin_access(a, repo["id"]),
+        "writers": mochi.git.writers.get(repo["id"]) if admin else "",
+        "isAdmin": admin,
         "owner": 1,
         "server": "",
         "remote": False,
@@ -701,13 +705,18 @@ def action_settings_set(a):
     default_branch = a.input("default_branch")
     allow_read = a.input("allow_read")
     privacy = a.input("privacy")
+    writers = a.input("writers")
 
     # Changing public-read access or directory privacy is an access-control
-    # change, reserved for admins (as in action_access_set). Write access alone
-    # covers only content settings (path/description/default branch).
-    if (allow_read in ("true", "false") or privacy in ("public", "private")) and not check_admin_access(a, repo["id"]):
+    # change, reserved for admins (as in action_access_set), and so are who may
+    # write to a branch and which branch is the default: core takes both from
+    # the owner alone, since with writers "creator" the default branch is the
+    # owner's. Write access alone covers path and description.
+    if (allow_read in ("true", "false") or privacy in ("public", "private") or default_branch or writers) and not check_admin_access(a, repo["id"]):
         return a.error.label(403, "errors.access_denied")
 
+    if writers and writers not in ("access", "creator"):
+        return a.error.label(400, "errors.invalid_data")
     if description and len(description) > 2000:
         return a.error.label(400, "errors.description_too_long")
 
@@ -759,6 +768,9 @@ def action_settings_set(a):
     # Update entity privacy (directory listing)
     if privacy in ["public", "private"]:
         mochi.entity.update(repo["id"], privacy=privacy)
+
+    if writers:
+        mochi.git.writers.set(repo["id"], writers)
 
     return {"data": {"success": True}}
 
@@ -1051,6 +1063,10 @@ def action_branch_create(a):
     # action answers 400.
     if not valid_ref(name) or not valid_ref(source):
         return a.error.label(400, "errors.invalid_ref")
+    # Core refuses a branch the caller may not write by raising, which would
+    # answer 500; ask first so the refusal is a 403 with its reason.
+    if not mochi.git.branch.writable(repo["id"], name):
+        return a.error.label(403, "errors.branch_protected")
 
     result = mochi.git.branch.create(repo["id"], name, source)
     if not result:
@@ -1077,6 +1093,8 @@ def action_branch_delete(a):
     default = mochi.git.branch.default.get(repo["id"])
     if name == default:
         return a.error.label(400, "errors.cannot_delete_the_default_branch")
+    if not mochi.git.branch.writable(repo["id"], name):
+        return a.error.label(403, "errors.branch_protected")
 
     result = mochi.git.branch.delete(repo["id"], name)
     if not result:
@@ -2873,6 +2891,12 @@ def event_merge(e):
         return
     if not valid_ref(source) or not valid_ref(target):
         e.stream.write({"error": "errors.invalid_ref", "code": 400})
+        return
+
+    # An event runs as the owner, so core's own check on the target branch
+    # passes here: ask it for the sender instead.
+    if not mochi.git.branch.writable(repo_id, target, requester if mochi.text.valid(requester, "entity") else ""):
+        e.stream.write({"error": "errors.branch_protected", "code": 403})
         return
 
     message = event_text(e, "message") or "Merge branch"
