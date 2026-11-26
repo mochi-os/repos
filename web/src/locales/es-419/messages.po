@@ -476,6 +476,7 @@ msgstr "El archivo binario no se muestra"
 msgid "Block {name}"
 msgstr "Bloquear a {name}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -486,6 +487,7 @@ msgstr "Bloqueado por"
 msgid "Blocked navigation to untrusted link"
 msgstr "Navegación bloqueada a enlace no confiable"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Bloquea"
@@ -602,6 +604,10 @@ msgstr "Cambiado"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "{field} cambiado"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Clase cambiada"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -871,6 +877,7 @@ msgid "Copied"
 msgstr "Copiado"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: src/components/clone-dialog.tsx
 #: src/components/clone-dialog.tsx
@@ -897,6 +904,10 @@ msgstr "Copiar SHA del commit"
 #: src/features/repository/blob-viewer.tsx
 msgid "Copy file contents"
 msgstr "Copiar contenido del archivo"
+
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Copiar enlace"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
@@ -1225,6 +1236,7 @@ msgstr "Error al descargar"
 msgid "Download file"
 msgstr "Descargar archivo"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Duplica"
@@ -1348,6 +1360,7 @@ msgid "Failed to add account"
 msgstr "Error al agregar la cuenta"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1358,8 +1371,7 @@ msgid "Failed to create branch"
 msgstr "Error al crear la rama"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/repository-link-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Error al crear el enlace"
 
@@ -1751,11 +1763,7 @@ msgstr "Solo letras, números, espacios, guiones y barras"
 msgid "Light"
 msgstr "Claro"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/repository-link-button.tsx
-msgid "Link"
-msgstr "Enlace"
-
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Enlaces"
@@ -1893,10 +1901,6 @@ msgstr "Más opciones"
 msgid "Moved"
 msgstr "Movido"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} movido"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1976,6 +1980,10 @@ msgstr "Mes siguiente"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Año siguiente"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "No"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2296,6 +2304,10 @@ msgstr "Inténtalo de nuevo."
 msgid "Please wait a moment and try again."
 msgstr "Espera un momento y vuelve a intentarlo."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Publicar en un feed"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Publicaciones"
@@ -2387,6 +2399,7 @@ msgstr "Redirigiendo al inicio de sesión."
 msgid "Reduce interest"
 msgstr "Reducir interés"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "Se relaciona con"
@@ -2536,10 +2549,6 @@ msgstr "Repositorio eliminado"
 #: src/routes/_authenticated/$repoId.tsx
 msgid "Repository ID is required"
 msgstr "El ID del repositorio es obligatorio"
-
-#: src/components/repository-link-button.tsx
-msgid "Repository link"
-msgstr "Enlace del repositorio"
 
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository name is required"
@@ -2745,6 +2754,10 @@ msgstr "Enviar de nuevo"
 msgid "Send email"
 msgstr "Enviar correo"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Enviar en un chat"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2792,6 +2805,8 @@ msgstr "Configuración guardada"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/components/repository-share-button.tsx
 msgid "Share"
 msgstr "Compartir"
 
@@ -3103,6 +3118,10 @@ msgstr "Demasiadas solicitudes"
 msgid "Top"
 msgstr "Mejores"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Nivel superior"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Viajando"
@@ -3164,6 +3183,11 @@ msgid "United States"
 msgstr "Estados Unidos"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3318,6 +3342,10 @@ msgstr "Archivos completos"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "Año"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Sí"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

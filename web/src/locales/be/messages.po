@@ -476,6 +476,7 @@ msgstr "Двайковы файл не паказваецца"
 msgid "Block {name}"
 msgstr "Заблакаваць {name}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -486,6 +487,7 @@ msgstr "Заблакавана"
 msgid "Blocked navigation to untrusted link"
 msgstr "Заблакаваны пераход па ненадзейнай спасылцы"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Блокі"
@@ -602,6 +604,10 @@ msgstr "Зменена"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "Зменена {field}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Клас зменены"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -871,6 +877,7 @@ msgid "Copied"
 msgstr "Скапіявана"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: src/components/clone-dialog.tsx
 #: src/components/clone-dialog.tsx
@@ -897,6 +904,10 @@ msgstr "Скапіяваць SHA каміта"
 #: src/features/repository/blob-viewer.tsx
 msgid "Copy file contents"
 msgstr "Скапіяваць змесціва файла"
+
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Капіраваць спасылку"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
@@ -1225,6 +1236,7 @@ msgstr "Не ўдалося спампаваць"
 msgid "Download file"
 msgstr "Спампаваць файл"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Дублікаты"
@@ -1348,6 +1360,7 @@ msgid "Failed to add account"
 msgstr "Не ўдалося дадаць акаўнт"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1358,8 +1371,7 @@ msgid "Failed to create branch"
 msgstr "Не ўдалося стварыць галіну"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/repository-link-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Не ўдалося стварыць спасылку"
 
@@ -1751,11 +1763,7 @@ msgstr "Толькі літары, лічбы, прабелы, злучкі і �
 msgid "Light"
 msgstr "Светлая"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/repository-link-button.tsx
-msgid "Link"
-msgstr "Спасылка"
-
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Спасылкі"
@@ -1893,10 +1901,6 @@ msgstr "Больш параметраў"
 msgid "Moved"
 msgstr "Перамешчана"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "Перамешчана {field}"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1976,6 +1980,10 @@ msgstr "Наступны месяц"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Наступны год"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "Не"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2296,6 +2304,10 @@ msgstr "Паспрабуйце яшчэ раз."
 msgid "Please wait a moment and try again."
 msgstr "Калі ласка, пачакайце крыху і паспрабуйце зноў."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Апублікаваць у стужцы"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Пасты"
@@ -2387,6 +2399,7 @@ msgstr "Перанакіраванне на ўваход."
 msgid "Reduce interest"
 msgstr "Зменшыць цікавасць"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "Звязана"
@@ -2536,10 +2549,6 @@ msgstr "Рэпазітарый выдалены"
 #: src/routes/_authenticated/$repoId.tsx
 msgid "Repository ID is required"
 msgstr "ID рэпазітарыя абавязковы"
-
-#: src/components/repository-link-button.tsx
-msgid "Repository link"
-msgstr "Спасылка на рэпазіторый"
 
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository name is required"
@@ -2745,6 +2754,10 @@ msgstr "Адправіць яшчэ раз"
 msgid "Send email"
 msgstr "Адправіць эл. пошту"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Адправіць у чаце"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2792,6 +2805,8 @@ msgstr "Налады захаваны"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/components/repository-share-button.tsx
 msgid "Share"
 msgstr "Падзяліцца"
 
@@ -3103,6 +3118,10 @@ msgstr "Занадта шмат запытаў"
 msgid "Top"
 msgstr "Лепшае"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Верхні ўзровень"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "У дарозе"
@@ -3164,6 +3183,11 @@ msgid "United States"
 msgstr "Злучаныя Штаты"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3318,6 +3342,10 @@ msgstr "Файлы цалкам"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "Год"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Так"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

@@ -476,6 +476,7 @@ msgstr "Il-fajl binarju mhux muri"
 msgid "Block {name}"
 msgstr "Imblokka lil {name}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -486,6 +487,7 @@ msgstr "Imblokkat minn"
 msgid "Blocked navigation to untrusted link"
 msgstr "Navigazzjoni mblokkata lejn link mhux fdat"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Jimblokka"
@@ -602,6 +604,10 @@ msgstr "Inbidel"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "Inbidel {field}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Klassi mibdula"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -871,6 +877,7 @@ msgid "Copied"
 msgstr "Ikkupjat"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: src/components/clone-dialog.tsx
 #: src/components/clone-dialog.tsx
@@ -897,6 +904,10 @@ msgstr "Ikkopja s-SHA tal-commit"
 #: src/features/repository/blob-viewer.tsx
 msgid "Copy file contents"
 msgstr "Ikkopja l-kontenut tal-fajl"
+
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Ikkupja l-link"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
@@ -1225,6 +1236,7 @@ msgstr "It-tniżżil falla"
 msgid "Download file"
 msgstr "Niżżel il-fajl"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Duplikati"
@@ -1348,6 +1360,7 @@ msgid "Failed to add account"
 msgstr "Ma rnexxiex jiżdied il-kont"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1358,8 +1371,7 @@ msgid "Failed to create branch"
 msgstr "Ma rnexxiex jinħoloq il-fergħa"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/repository-link-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Ma rnexxiex jinħoloq il-link"
 
@@ -1751,11 +1763,7 @@ msgstr "Ittri, numri, spazji, sing u sing obliku biss"
 msgid "Light"
 msgstr "Ċar"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/repository-link-button.tsx
-msgid "Link"
-msgstr "Ħolqa"
-
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Ħoloq"
@@ -1893,10 +1901,6 @@ msgstr "Aktar għażliet"
 msgid "Moved"
 msgstr "Ġie mċaqlaq"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "Ġie mċaqlaq {field}"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1976,6 +1980,10 @@ msgstr "Ix-xahar li ġej"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Is-sena li ġejja"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "Le"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2296,6 +2304,10 @@ msgstr "Erġa' pprova."
 msgid "Please wait a moment and try again."
 msgstr "Jekk jogħġbok stenna ftit u erġa' pprova."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Ippubblika f'feed"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Posts"
@@ -2387,6 +2399,7 @@ msgstr "Qed nirredirezzjona għal-login."
 msgid "Reduce interest"
 msgstr "Naqqas l-interess"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "Relatat"
@@ -2536,10 +2549,6 @@ msgstr "Repożitorju tħassar"
 #: src/routes/_authenticated/$repoId.tsx
 msgid "Repository ID is required"
 msgstr "L-ID tar-repożitorju huwa meħtieġ"
-
-#: src/components/repository-link-button.tsx
-msgid "Repository link"
-msgstr "Ħolqa tar-repożitorju"
 
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository name is required"
@@ -2745,6 +2754,10 @@ msgstr "Ibgħat mill-ġdid"
 msgid "Send email"
 msgstr "Ibgħat email"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Ibgħat f'chat"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2792,6 +2805,8 @@ msgstr "Settings issejvjati"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/components/repository-share-button.tsx
 msgid "Share"
 msgstr "Aqsam"
 
@@ -3103,6 +3118,10 @@ msgstr "Wisq talbiet"
 msgid "Top"
 msgstr "L-aqwa"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Livell ta' fuq"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Qed jivvjaġġa"
@@ -3164,6 +3183,11 @@ msgid "United States"
 msgstr "Stati Uniti"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3318,6 +3342,10 @@ msgstr "Fajls sħaħ"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "Sena"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Iva"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

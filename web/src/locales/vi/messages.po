@@ -476,6 +476,7 @@ msgstr "Không hiển thị tệp nhị phân"
 msgid "Block {name}"
 msgstr "Chặn {name}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -486,6 +487,7 @@ msgstr "Bị chặn bởi"
 msgid "Blocked navigation to untrusted link"
 msgstr "Đã chặn điều hướng tới liên kết không tin cậy"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Chặn"
@@ -602,6 +604,10 @@ msgstr "Đã thay đổi"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "Đã thay đổi {field}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Đã thay đổi lớp"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -871,6 +877,7 @@ msgid "Copied"
 msgstr "Đã sao chép"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: src/components/clone-dialog.tsx
 #: src/components/clone-dialog.tsx
@@ -897,6 +904,10 @@ msgstr "Sao chép SHA commit"
 #: src/features/repository/blob-viewer.tsx
 msgid "Copy file contents"
 msgstr "Sao chép nội dung tệp"
+
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Sao chép liên kết"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
@@ -1225,6 +1236,7 @@ msgstr "Tải xuống thất bại"
 msgid "Download file"
 msgstr "Tải tệp xuống"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Trùng lặp"
@@ -1348,6 +1360,7 @@ msgid "Failed to add account"
 msgstr "Không thêm tài khoản được"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1358,8 +1371,7 @@ msgid "Failed to create branch"
 msgstr "Không tạo nhánh được"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/repository-link-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Không tạo liên kết được"
 
@@ -1751,11 +1763,7 @@ msgstr "Chỉ chữ cái, chữ số, dấu cách, dấu gạch nối và dấu 
 msgid "Light"
 msgstr "Sáng"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/repository-link-button.tsx
-msgid "Link"
-msgstr "Liên kết"
-
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Liên kết"
@@ -1893,10 +1901,6 @@ msgstr "Tùy chọn khác"
 msgid "Moved"
 msgstr "Đã di chuyển"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "Đã di chuyển {field}"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1976,6 +1980,10 @@ msgstr "Tháng sau"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Năm sau"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "Không"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2296,6 +2304,10 @@ msgstr "Vui lòng thử lại."
 msgid "Please wait a moment and try again."
 msgstr "Vui lòng đợi một lát rồi thử lại."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Đăng lên một nguồn cấp"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Bài viết"
@@ -2387,6 +2399,7 @@ msgstr "Đang chuyển hướng đến đăng nhập."
 msgid "Reduce interest"
 msgstr "Giảm sự quan tâm"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "Liên quan đến"
@@ -2536,10 +2549,6 @@ msgstr "Đã xoá kho lưu trữ"
 #: src/routes/_authenticated/$repoId.tsx
 msgid "Repository ID is required"
 msgstr "ID kho lưu trữ là bắt buộc"
-
-#: src/components/repository-link-button.tsx
-msgid "Repository link"
-msgstr "Liên kết kho lưu trữ"
 
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository name is required"
@@ -2745,6 +2754,10 @@ msgstr "Gửi lại"
 msgid "Send email"
 msgstr "Gửi email"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Gửi trong cuộc trò chuyện"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2792,6 +2805,8 @@ msgstr "Đã lưu cài đặt"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/components/repository-share-button.tsx
 msgid "Share"
 msgstr "Chia sẻ"
 
@@ -3103,6 +3118,10 @@ msgstr "Quá nhiều yêu cầu"
 msgid "Top"
 msgstr "Hàng đầu"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Cấp cao nhất"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Đang di chuyển"
@@ -3164,6 +3183,11 @@ msgid "United States"
 msgstr "Hoa Kỳ"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3318,6 +3342,10 @@ msgstr "Toàn bộ tệp"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "Năm"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Có"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

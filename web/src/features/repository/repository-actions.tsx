@@ -10,14 +10,15 @@ import { UserMinus } from 'lucide-react'
 import { useUnsubscribe } from '@/hooks/use-repository'
 import { CloneDialog } from '@/components/clone-dialog'
 import { DownloadDropdown } from '@/components/download-dropdown'
-import { RepositoryLinkButton } from '@/components/repository-link-button'
+import { RepositoryShareButton } from '@/components/repository-share-button'
 
 interface RepositoryActionsProps {
   fingerprint: string
+  name: string
   path: string
   /** The ref Download archives. Leave out where the page has nothing to download. */
   downloadRef?: string
-  /** Owners get the share link button. */
+  /** Owners get Share. */
   isOwner?: boolean
   /** Set for a subscribed repository, which is what offers Unsubscribe. */
   subscription?: { repoId: string; name: string }
@@ -29,6 +30,7 @@ interface RepositoryActionsProps {
 // phone, and they squeezed the name onto two lines or pushed off the screen.
 export function RepositoryActions({
   fingerprint,
+  name,
   path,
   downloadRef,
   isOwner,
@@ -38,7 +40,11 @@ export function RepositoryActions({
     <div className='flex shrink-0 items-center gap-2'>
       <CloneDialog repoPath={path} fingerprint={fingerprint} />
       {downloadRef && <DownloadDropdown gitRef={downloadRef} />}
-      <RepositoryLinkButton fingerprint={fingerprint} isOwner={isOwner} />
+      <RepositoryShareButton
+        fingerprint={fingerprint}
+        name={name}
+        isOwner={isOwner}
+      />
       {subscription && (
         <UnsubscribeButton
           repoId={subscription.repoId}

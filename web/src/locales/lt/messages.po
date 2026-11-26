@@ -476,6 +476,7 @@ msgstr "Dvejetainis failas nerodomas"
 msgid "Block {name}"
 msgstr "Blokuoti {name}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -486,6 +487,7 @@ msgstr "Užblokuota dėl"
 msgid "Blocked navigation to untrusted link"
 msgstr "Užblokuota navigacija į nepatikimą nuorodą"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Blokai"
@@ -602,6 +604,10 @@ msgstr "Pakeista"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "{field} pakeista"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Klasė pakeista"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -871,6 +877,7 @@ msgid "Copied"
 msgstr "Nukopijuota"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: src/components/clone-dialog.tsx
 #: src/components/clone-dialog.tsx
@@ -897,6 +904,10 @@ msgstr "Kopijuoti commit SHA"
 #: src/features/repository/blob-viewer.tsx
 msgid "Copy file contents"
 msgstr "Kopijuoti failo turinį"
+
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Kopijuoti nuorodą"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
@@ -1225,6 +1236,7 @@ msgstr "Atsisiųsti nepavyko"
 msgid "Download file"
 msgstr "Atsisiųsti failą"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Dublikatai"
@@ -1348,6 +1360,7 @@ msgid "Failed to add account"
 msgstr "Nepavyko pridėti paskyros"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1358,8 +1371,7 @@ msgid "Failed to create branch"
 msgstr "Nepavyko sukurti šakos"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/repository-link-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Nepavyko sukurti nuorodos"
 
@@ -1751,11 +1763,7 @@ msgstr "Tik raidės, skaičiai, tarpai, brūkšneliai ir pasvirieji brūkšniai"
 msgid "Light"
 msgstr "Šviesi"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/repository-link-button.tsx
-msgid "Link"
-msgstr "Nuoroda"
-
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Nuorodos"
@@ -1893,10 +1901,6 @@ msgstr "Daugiau parinkčių"
 msgid "Moved"
 msgstr "Perkelta"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} perkelta"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1976,6 +1980,10 @@ msgstr "Kitas mėnuo"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Kiti metai"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "Ne"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2296,6 +2304,10 @@ msgstr "Bandykite dar kartą."
 msgid "Please wait a moment and try again."
 msgstr "Palaukite šiek tiek ir bandykite dar kartą."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Paskelbti sraute"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Įrašai"
@@ -2387,6 +2399,7 @@ msgstr "Peradresuojama į prisijungimą."
 msgid "Reduce interest"
 msgstr "Sumažinti susidomėjimą"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "Susiję"
@@ -2536,10 +2549,6 @@ msgstr "Repozitorija ištrinta"
 #: src/routes/_authenticated/$repoId.tsx
 msgid "Repository ID is required"
 msgstr "Repozitorijos ID yra privalomas"
-
-#: src/components/repository-link-button.tsx
-msgid "Repository link"
-msgstr "Saugyklos nuoroda"
 
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository name is required"
@@ -2745,6 +2754,10 @@ msgstr "Siųsti dar kartą"
 msgid "Send email"
 msgstr "Siųsti el. laišką"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Siųsti pokalbyje"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2792,6 +2805,8 @@ msgstr "Nustatymai išsaugoti"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/components/repository-share-button.tsx
 msgid "Share"
 msgstr "Bendrinti"
 
@@ -3103,6 +3118,10 @@ msgstr "Per daug užklausų"
 msgid "Top"
 msgstr "Geriausia"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Aukščiausias lygis"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Keliauja"
@@ -3164,6 +3183,11 @@ msgid "United States"
 msgstr "Jungtinės Valstijos"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3318,6 +3342,10 @@ msgstr "Ištisi failai"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "Metai"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Taip"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

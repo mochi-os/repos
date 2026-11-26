@@ -127,6 +127,7 @@ function RepositoryPage() {
           </div>
           <RepositoryActions
             fingerprint={fingerprint}
+            name={name}
             path={data.path || ''}
             downloadRef={data.default_branch || 'HEAD'}
             isOwner={data.isAdmin}

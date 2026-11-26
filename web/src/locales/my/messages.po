@@ -476,6 +476,7 @@ msgstr "ဘိုင်နရီဖိုင်ကို မပြထားပ�
 msgid "Block {name}"
 msgstr "{name} ကို ပိတ်ဆို့မည်"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -486,6 +487,7 @@ msgstr "ပိတ်ဆို့သူ"
 msgid "Blocked navigation to untrusted link"
 msgstr "မယုံကြည်ရသော လင့်ခ်သို့ သွားရောက်ခြင်းကို ပိတ်ဆို့ထားသည်"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "ပိတ်ဆို့မှုများ"
@@ -602,6 +604,10 @@ msgstr "ပြောင်းလဲခဲ့သည်"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "{field} ကို ပြောင်းလဲခဲ့သည်"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "အတန်းအစား ပြောင်းထားသည်"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -871,6 +877,7 @@ msgid "Copied"
 msgstr "ကူးယူပြီးပါပြီ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: src/components/clone-dialog.tsx
 #: src/components/clone-dialog.tsx
@@ -897,6 +904,10 @@ msgstr "ကွန်မစ် SHA ကို ကူးယူပါ"
 #: src/features/repository/blob-viewer.tsx
 msgid "Copy file contents"
 msgstr "ဖိုင်အကြောင်းအရာကို ကူးယူပါ"
+
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "လင့်ခ် ကူးမည်"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
@@ -1225,6 +1236,7 @@ msgstr "ဒေါင်းလုဒ် မအောင်မြင်ပါ"
 msgid "Download file"
 msgstr "ဖိုင် ဒေါင်းလုပ်လုပ်ပါ"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "ထပ်နေသော"
@@ -1348,6 +1360,7 @@ msgid "Failed to add account"
 msgstr "အကောင့် ထည့်၍ မရပါ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1358,8 +1371,7 @@ msgid "Failed to create branch"
 msgstr "ဘရန်ချ် ဖန်တီး၍ မရပါ"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/repository-link-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "လင့် ဖန်တီး၍ မရပါ"
 
@@ -1751,11 +1763,7 @@ msgstr "စာလုံး၊ ဂဏန်း၊ နေရာလွတ်၊ တ
 msgid "Light"
 msgstr "အလင်း"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/repository-link-button.tsx
-msgid "Link"
-msgstr "လင့်ခ်"
-
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "လင့်များ"
@@ -1893,10 +1901,6 @@ msgstr "နောက်ထပ် ရွေးချယ်စရာများ"
 msgid "Moved"
 msgstr "ရွှေ့ခဲ့သည်"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} ကို ရွှေ့ခဲ့သည်"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1976,6 +1980,10 @@ msgstr "နောက်လ"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "နောက်နှစ်"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "မဟုတ်"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2296,6 +2304,10 @@ msgstr "ကျေးဇူးပြု၍ ထပ်ကြိုးစားပ�
 msgid "Please wait a moment and try again."
 msgstr "ကျေးဇူးပြု၍ ခဏစောင့်ပြီး ထပ်စမ်းကြည့်ပါ။"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "ဖိဒ်သို့ ပို့စ်တင်ရန်"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "ပို့စ်များ"
@@ -2387,6 +2399,7 @@ msgstr "ဝင်ရောက်ခြင်း သို့ လမ်းကြ�
 msgid "Reduce interest"
 msgstr "စိတ်ဝင်စားမှု လျှော့ချ"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "ဆက်စပ်"
@@ -2536,10 +2549,6 @@ msgstr "သိုလှောင်ရာ ဖျက်ပြီးပါပြ�
 #: src/routes/_authenticated/$repoId.tsx
 msgid "Repository ID is required"
 msgstr "သိုလှောင်ရာ ID လိုအပ်သည်"
-
-#: src/components/repository-link-button.tsx
-msgid "Repository link"
-msgstr "သိုလှောင်ခန်းလင့်ခ်"
 
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository name is required"
@@ -2745,6 +2754,10 @@ msgstr "ထပ်ပို့ပါ"
 msgid "Send email"
 msgstr "အီးမေးလ်ပို့ရန်"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "ချတ်တွင် ပို့ရန်"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2792,6 +2805,8 @@ msgstr "ဆက်တင်များ သိမ်းပြီး"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/components/repository-share-button.tsx
 msgid "Share"
 msgstr "မျှဝေရန်"
 
@@ -3103,6 +3118,10 @@ msgstr "တောင်းဆိုမှု များလွန်းနေ�
 msgid "Top"
 msgstr "ထိပ်တန်း"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "ထိပ်တန်း"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "ခရီးသွားနေသည်"
@@ -3164,6 +3183,11 @@ msgid "United States"
 msgstr "အမေရိကန်ပြည်ထောင်စု"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3318,6 +3342,10 @@ msgstr "ဖိုင်အပြည့်အစုံ"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "နှစ်"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "ဟုတ်"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."
