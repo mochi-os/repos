@@ -56,7 +56,11 @@ import {
   clearLastRepo,
   setLastRepo,
 } from '@/hooks/use-repos-storage'
-import { useSubscribe, useUnsubscribe } from '@/hooks/use-repository'
+import {
+  repoInfoQuery,
+  useSubscribe,
+  useUnsubscribe,
+} from '@/hooks/use-repository'
 import { InlineRepoSearch } from '@/features/repository/inline-repo-search'
 import { RepositoryHome } from '@/features/repository/pages'
 import type { RepositoryTabId } from '@/features/repository/repository-tabs'
@@ -83,11 +87,16 @@ export const Route = createFileRoute('/_authenticated/')({
       ? (search.tab as RepositoryTabId)
       : undefined,
   }),
-  loader: async () => {
+  loader: async ({ context }) => {
     let info: InfoResponse
     try {
+      // The class-level list is the one the layout's loader has already asked
+      // for, so it joins that request rather than sending its own.
       const { url, baseURL } = infoRequest()
-      info = await reposRequest.get<InfoResponse>(url, { baseURL })
+      info =
+        url === endpoints.repo.info
+          ? await context.queryClient.fetchQuery(repoInfoQuery())
+          : await reposRequest.get<InfoResponse>(url, { baseURL })
     } catch (error) {
       // A visitor with no account on the app's own path: send them where core
       // sends anonymous visitors of every other app, rather than rendering a

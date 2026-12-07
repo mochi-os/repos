@@ -5,6 +5,7 @@
 import { useState } from 'react'
 import {
   infiniteQueryOptions,
+  queryOptions,
   useInfiniteQuery,
   useQuery,
   useQueries,
@@ -272,16 +273,29 @@ export function primeCommits(
 
 // Hooks
 
-// useRepoInfo fetches class-level info (list of all repositories)
+// How long the class-level info is taken as current: long enough for the
+// sidebar and the list page to take up the answer the layout's loader asked
+// for rather than ask again. Every write that changes the list refetches it at
+// once.
+export const LOADED_FRESH = 3_000
+
+// The class-level info (list of all repositories), shared by the layout's
+// loader, the sidebar and the list page's loader.
 // Uses explicit class-level baseURL to work correctly from any page
-export function useRepoInfo() {
-  return useQuery({
+export function repoInfoQuery() {
+  return queryOptions({
     queryKey: repoKeys.info(),
     queryFn: () =>
       reposRequest.get<InfoResponse>(endpoints.repo.info, {
         baseURL: appBasePath(),
       }),
+    staleTime: LOADED_FRESH,
   })
+}
+
+// useRepoInfo fetches class-level info (list of all repositories)
+export function useRepoInfo() {
+  return useQuery(repoInfoQuery())
 }
 
 export function useBranches(repoId: string) {
