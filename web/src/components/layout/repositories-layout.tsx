@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useLingui } from '@lingui/react/macro'
@@ -21,7 +21,7 @@ import { CreateRepositoryDialog } from '@/features/repository/create-repository-
 
 function RepositoriesLayoutInner() {
   const { t } = useLingui()
-  const { data, refetch } = useRepoInfo()
+  const { data } = useRepoInfo()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const location = useLocation()
@@ -30,10 +30,6 @@ function RepositoriesLayoutInner() {
 
   const { createDialogOpen, openCreateDialog, closeCreateDialog } =
     useSidebarContext()
-
-  useEffect(() => {
-    void refetch()
-  }, [refetch])
 
   // Get repositories from data
   const repositories = useMemo(
