@@ -43,6 +43,7 @@ msgstr "(zu)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[ezarri gabe]"
@@ -67,7 +68,7 @@ msgstr "{0, plural, one {lerro #} other {# lerro}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# emaitza} other {# emaitza}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -127,10 +128,6 @@ msgstr "{count, plural, one {#ast} other {#ast}}"
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} - {to}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel} izena"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -321,10 +318,6 @@ msgstr "Biltegi guztiak"
 msgid "Allow anyone to read repository"
 msgstr "Baimendu edonori biltegia irakurtzea"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Baimendu edonork {entityLabel} bilatzea"
-
 #: src/features/repository/create-repository-dialog.tsx
 #: src/features/repository/repository-tabs.tsx
 msgid "Allow anyone to search for repository"
@@ -333,6 +326,11 @@ msgstr "Baimendu edonori biltegia bilatzea"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Baimendu honela ordenatzea"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Anbarra"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -440,10 +438,6 @@ msgstr "{name}(r)en avatarra"
 msgid "Back"
 msgstr "Atzera"
 
-#: src/routes/_authenticated/commit/$sha.tsx
-msgid "Back to commits"
-msgstr "Itzuli commit-etara"
-
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Back to home"
@@ -471,10 +465,18 @@ msgstr "Fitxategi bitarra ({0})"
 msgid "Binary file not shown"
 msgstr "Fitxategi bitarra ez da erakusten"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Beltza"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Blokeatu {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Blokeatu kidea"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -491,6 +493,11 @@ msgstr "Konfiantzazkoa ez den estekarako nabigazioa blokeatu da"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Blokeak"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Urdina"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
@@ -657,9 +664,15 @@ msgstr "Aukeratu hizkuntza"
 msgid "Choose what to compare"
 msgstr "Aukeratu zer konparatu"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Klasea"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -668,10 +681,6 @@ msgstr "Aukeratu zer konparatu"
 #: src/features/repository/commit-picker.tsx
 msgid "Clear"
 msgstr "Garbitu"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Garbitu dena"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -700,13 +709,9 @@ msgstr "Itxi"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Itxi nabigazioa"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Itxi panela"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -766,14 +771,9 @@ msgstr "Iruzkinak"
 msgid "Comments ({0})"
 msgstr "Iruzkinak ({0})"
 
-#: src/routes/_authenticated/commit/$sha.tsx
-msgid "Commit"
-msgstr "Commit"
-
 #. placeholder {0}: sha.substring(0, 7)
 #. placeholder {1}: data.name
-#: src/routes/_authenticated/$repoId_.commit.$sha.tsx
-#: src/routes/_authenticated/commit/$sha.tsx
+#: src/features/repository/pages.tsx
 msgid "Commit {0} - {1}"
 msgstr "Commit {0} - {1}"
 
@@ -797,8 +797,7 @@ msgid "Compare"
 msgstr "Konparatu"
 
 #. placeholder {0}: data.name
-#: src/routes/_authenticated/$repoId_.compare.$.tsx
-#: src/routes/_authenticated/compare/$.tsx
+#: src/features/repository/pages.tsx
 msgid "Compare - {0}"
 msgstr "Konparazioa - {0}"
 
@@ -855,10 +854,6 @@ msgstr "Edukia ez da aldatu"
 #: src/features/repository/repository-diff.tsx
 msgid "Context"
 msgstr "Testuingurua"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Testuinguruko informazioa eta xehetasunak."
 
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
@@ -943,10 +938,6 @@ msgstr "Ezin izan da kontu horrekin egiaztatu. Saiatu berriro."
 msgid "Create"
 msgstr "Sortu"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Sortu {entityLabel}"
-
 #: src/components/clone-dialog.tsx
 msgid "Create a new authentication token."
 msgstr "Sortu autentifikazio token berri bat."
@@ -1002,14 +993,15 @@ msgstr "Biltegia sortzen..."
 msgid "Creating token..."
 msgstr "Tokena sortzen..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Uneko kokapena"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Pertsonalizatua"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Ziana"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1168,10 +1160,6 @@ msgstr "Beherakorra"
 msgid "Description"
 msgstr "Deskribapena"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Xehetasun panela"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1239,6 +1227,10 @@ msgstr "Deskargak huts egin du"
 #: src/features/repository/blob-viewer.tsx
 msgid "Download file"
 msgstr "Deskargatu fitxategia"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Bikoizten duena"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1374,6 +1366,10 @@ msgstr "Ezin izan da kopiatu"
 msgid "Failed to create branch"
 msgstr "Ezin izan da adarra sortu"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Ezin izan da elementua sortu"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -1417,6 +1413,7 @@ msgid "Failed to delete token"
 msgstr "Ezin izan da tokena ezabatu"
 
 #: src/features/repository/blob-viewer.tsx
+#: src/features/repository/blob-viewer.tsx
 msgid "Failed to download"
 msgstr "Ezin izan da deskargatu"
 
@@ -1452,6 +1449,7 @@ msgstr "Ezin izan dira adarrak kargatu"
 msgid "Failed to load commit"
 msgstr "Ezin izan da egikaritzapena kargatu"
 
+#: src/features/repository/file-browser.tsx
 #: src/features/repository/file-browser.tsx
 msgid "Failed to load files"
 msgstr "Ezin izan dira fitxategiak kargatu"
@@ -1578,10 +1576,8 @@ msgstr "Ezin izan da eranskina igo"
 msgid "feature/my-feature"
 msgstr "feature/nire-funtzioa"
 
-#: src/routes/_authenticated/$repoId_.blob.$ref.$.tsx
-#: src/routes/_authenticated/$repoId_.history.$ref.$.tsx
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
 msgid "file"
 msgstr "fitxategia"
 
@@ -1592,9 +1588,8 @@ msgstr "Fitxategiaren aukerak"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
+#: src/features/repository/pages.tsx
 #: src/features/repository/tabs.tsx
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
 msgid "Files"
 msgstr "Fitxategiak"
 
@@ -1649,6 +1644,11 @@ msgstr "Nondik: {0}"
 msgid "Go back"
 msgstr "Atzera"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Berdea"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "Taldea"
@@ -1662,6 +1662,10 @@ msgstr "Taldekatu honen arabera"
 msgid "Group: {0}"
 msgstr "Taldea: {0}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Kode hamaseitarra"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 #: src/features/repository/blob-viewer.tsx
 #: src/features/repository/blob-viewer.tsx
@@ -1670,8 +1674,7 @@ msgid "History"
 msgstr "Historia"
 
 #. placeholder {0}: data.name
-#: src/routes/_authenticated/$repoId_.history.$ref.$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
+#: src/features/repository/pages.tsx
 msgid "History of {fileName} - {0}"
 msgstr "{fileName} fitxategiaren historia - {0}"
 
@@ -1687,6 +1690,8 @@ msgid "Hot"
 msgstr "Beroa"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "IDa"
 
@@ -1761,6 +1766,10 @@ msgstr "Azken erabilera: {0}"
 msgid "Layout"
 msgstr "Diseinua"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Letrak, zenbakiak, marratxoak eta azpimarrak soilik"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Letrak, zenbakiak, zuriuneak, marratxoak eta barrak soilik"
@@ -1770,6 +1779,8 @@ msgid "Light"
 msgstr "Argia"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Estekak"
@@ -1783,6 +1794,7 @@ msgid "Load diff"
 msgstr "Kargatu aldaketak"
 
 #: ../../../lib/web/src/components/ui/load-more.tsx
+#: src/features/repository/file-browser.tsx
 #: src/features/repository/file-history.tsx
 msgid "Load more"
 msgstr "Kargatu gehiago"
@@ -1860,6 +1872,7 @@ msgid "Members"
 msgstr "Kideak"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Menua"
 
@@ -1895,6 +1908,8 @@ msgstr "Astelehena"
 msgid "Month"
 msgstr "Hilabetea"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "More actions"
 msgstr "Ekintza gehiago"
@@ -1902,6 +1917,11 @@ msgstr "Ekintza gehiago"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Aukera gehiago"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Eraman hona"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -1919,6 +1939,7 @@ msgstr "Hona eramaten: {0}"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/repository/create-repository-dialog.tsx
 msgid "Name"
 msgstr "Izena"
@@ -2106,6 +2127,7 @@ msgstr "Ikuspegirik ez"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2168,10 +2190,6 @@ msgstr "Zenbakia"
 msgid "Older history was not searched"
 msgstr "Historia zaharragoan ez da bilatu"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Aktibatuta"
-
 #: src/features/repository/repository-tabs.tsx
 msgid "Only the creator of a branch or tag may write to it"
 msgstr "Adar edo etiketa baten sortzaileak bakarrik idatz dezake bertan"
@@ -2188,7 +2206,6 @@ msgstr "Ireki ekintzak"
 msgid "Open menu"
 msgstr "Ireki menua"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Ireki nabigazioa"
@@ -2219,6 +2236,11 @@ msgstr "Aukera-izena"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Aukerak"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Laranja"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2295,6 +2317,11 @@ msgstr "Ezabatu betiko biltegi hau eta bere datu guztiak"
 msgid "Pick {0} to compare"
 msgstr "Hautatu {0} konparatzeko"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Arrosa"
+
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
 #: ../../../lib/web/src/features/errors/route-error.tsx
@@ -2349,6 +2376,10 @@ msgid "Processing…"
 msgstr "Prozesatzen…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Galdera-aukera lehenetsira berrezarri da"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Galdera-aukera gorde da"
 
@@ -2400,6 +2431,11 @@ msgstr "Grabazioak huts egin du. Saiatu berriro."
 msgid "Recording produced no audio"
 msgstr "Grabazioak ez du audiorik"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Gorria"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Saio-hasierara birbideratzen."
@@ -2437,19 +2473,13 @@ msgstr "Oroigarria"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "Kendu"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Kendu {0} iragazkia"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2484,6 +2514,10 @@ msgstr "Kendu elementua"
 msgid "Remove link"
 msgstr "Kendu esteka"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Kendu kidea"
+
 #: src/features/repository/repository-tabs.tsx
 msgid "Removing access..."
 msgstr "Sarbidea kentzen..."
@@ -2512,10 +2546,11 @@ msgstr "Errepikatzen da"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Erantzun"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Erantzun {0}-(r)i"
@@ -2526,24 +2561,13 @@ msgstr "Erantzun {0}-(r)i"
 msgid "Repositories"
 msgstr "Biltegiak"
 
-#: src/routes/_authenticated/$repoId_.blob.$ref.$.tsx
-#: src/routes/_authenticated/$repoId_.blob.$ref.$.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
 #: src/routes/_authenticated/$repoId_.branches.tsx
-#: src/routes/_authenticated/$repoId_.commit.$sha.tsx
 #: src/routes/_authenticated/$repoId_.commits.tsx
-#: src/routes/_authenticated/$repoId_.compare.$.tsx
-#: src/routes/_authenticated/$repoId_.history.$ref.$.tsx
 #: src/routes/_authenticated/$repoId_.tags.tsx
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
-#: src/routes/_authenticated/$repoId.tsx
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/compare/$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
-#: src/routes/_authenticated/index.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
 msgid "Repository"
 msgstr "Biltegia"
 
@@ -2555,7 +2579,6 @@ msgstr "Biltegia sortu da"
 msgid "Repository deleted"
 msgstr "Biltegia ezabatu da"
 
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
 #: src/routes/_authenticated/$repoId.tsx
 msgid "Repository ID is required"
 msgstr "Biltegiaren IDa beharrezkoa da"
@@ -2563,10 +2586,6 @@ msgstr "Biltegiaren IDa beharrezkoa da"
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository name is required"
 msgstr "Biltegiaren izena beharrezkoa da"
-
-#: src/routes/_authenticated/commit/$sha.tsx
-msgid "Repository not found"
-msgstr "Ez da biltegia aurkitu"
 
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository renamed"
@@ -2618,12 +2637,9 @@ msgid "RSS access revoked"
 msgstr "RSS sarbidea ezeztatuta"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS jarioa"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URLa arbelera kopiatu da"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2660,7 +2676,6 @@ msgstr "Ezarpenak gordetzen..."
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2872,6 +2887,11 @@ msgstr "Banandu zirenetik"
 msgid "Single line of text only"
 msgstr "Lerro bakarreko testua soilik"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Arbel-grisa"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -2984,6 +3004,11 @@ msgctxt "git tags"
 msgid "Tags"
 msgstr "Etiketak"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Berde urdinxka"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3052,11 +3077,7 @@ msgstr "Fitxategi hau ezin da konparatu aukera hauekin."
 msgid "This file is too large to display ({0})"
 msgstr "Fitxategi hau handiegia da erakusteko ({0})"
 
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/commit/$sha.tsx
-#: src/routes/_authenticated/compare/$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
+#: src/features/repository/pages.tsx
 msgid "This page requires a repository context."
 msgstr "Orrialde honek biltegi-testuingurua eskatzen du."
 
@@ -3090,13 +3111,6 @@ msgstr "Nora"
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
 msgstr "Txandakatu atala"
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Aldatu alboko barra"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
@@ -3195,9 +3209,10 @@ msgstr "Estatu Batuak"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3316,6 +3331,11 @@ msgstr "Ikuspegi-kontrolak"
 msgid "View file"
 msgstr "Ikusi fitxategia"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Bioleta"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Nabigatzaile honek ez du ahots-grabazioa onartzen"
@@ -3326,7 +3346,6 @@ msgid "Watch"
 msgstr "Ikusi"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Ikusten"
 
@@ -3342,6 +3361,11 @@ msgstr "Egiaztapen-kode bat bidali dugu <0>{0}</0> helbidera. Sartu kodea behean
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"
 msgstr "Asteazkena"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Zuria"
 
 #: src/features/repository/repository-diff.tsx
 msgid "Whole files"

@@ -43,6 +43,7 @@ msgstr "(Sie)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[nicht gesetzt]"
@@ -67,7 +68,7 @@ msgstr "{0, plural, one {# Zeile} other {# Zeilen}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# Ergebnis} other {# Ergebnisse}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -127,10 +128,6 @@ msgstr "{count, plural, one {#Wo} other {#Wo}}"
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} bis {to}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel}-Name"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -321,10 +318,6 @@ msgstr "Alle Repositorys"
 msgid "Allow anyone to read repository"
 msgstr "Allen erlauben, das Repository zu lesen"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Allen erlauben, nach {entityLabel} zu suchen"
-
 #: src/features/repository/create-repository-dialog.tsx
 #: src/features/repository/repository-tabs.tsx
 msgid "Allow anyone to search for repository"
@@ -333,6 +326,11 @@ msgstr "Allen erlauben, nach Repository zu suchen"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Sortierung erlauben nach"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Bernstein"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -440,10 +438,6 @@ msgstr "Avatar für {name}"
 msgid "Back"
 msgstr "Zurück"
 
-#: src/routes/_authenticated/commit/$sha.tsx
-msgid "Back to commits"
-msgstr "Zurück zu den Commits"
-
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Back to home"
@@ -471,10 +465,18 @@ msgstr "Binärdatei ({0})"
 msgid "Binary file not shown"
 msgstr "Binärdatei wird nicht angezeigt"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Schwarz"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "{name} blockieren"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Mitglied blockieren"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -491,6 +493,11 @@ msgstr "Navigation zu nicht vertrauenswürdigem Link blockiert"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Blockiert"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Blau"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
@@ -657,9 +664,15 @@ msgstr "Sprache auswählen"
 msgid "Choose what to compare"
 msgstr "Wählen Sie aus, was verglichen werden soll"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Klasse"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -668,10 +681,6 @@ msgstr "Wählen Sie aus, was verglichen werden soll"
 #: src/features/repository/commit-picker.tsx
 msgid "Clear"
 msgstr "Leeren"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Alle leeren"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -700,13 +709,9 @@ msgstr "Schließen"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Navigation schließen"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Panel schließen"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -766,14 +771,9 @@ msgstr "Kommentare"
 msgid "Comments ({0})"
 msgstr "Kommentare ({0})"
 
-#: src/routes/_authenticated/commit/$sha.tsx
-msgid "Commit"
-msgstr "Commit"
-
 #. placeholder {0}: sha.substring(0, 7)
 #. placeholder {1}: data.name
-#: src/routes/_authenticated/$repoId_.commit.$sha.tsx
-#: src/routes/_authenticated/commit/$sha.tsx
+#: src/features/repository/pages.tsx
 msgid "Commit {0} - {1}"
 msgstr "Commit {0} - {1}"
 
@@ -797,8 +797,7 @@ msgid "Compare"
 msgstr "Vergleichen"
 
 #. placeholder {0}: data.name
-#: src/routes/_authenticated/$repoId_.compare.$.tsx
-#: src/routes/_authenticated/compare/$.tsx
+#: src/features/repository/pages.tsx
 msgid "Compare - {0}"
 msgstr "Vergleich - {0}"
 
@@ -855,10 +854,6 @@ msgstr "Inhalt nicht geändert"
 #: src/features/repository/repository-diff.tsx
 msgid "Context"
 msgstr "Kontext"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Kontextinformationen und Details."
 
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
@@ -943,10 +938,6 @@ msgstr "Verifizierung mit diesem Konto fehlgeschlagen. Bitte versuchen Sie es er
 msgid "Create"
 msgstr "Erstellen"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "{entityLabel} erstellen"
-
 #: src/components/clone-dialog.tsx
 msgid "Create a new authentication token."
 msgstr "Neuen Authentifizierungs-Token erstellen."
@@ -1002,14 +993,15 @@ msgstr "Repository wird erstellt..."
 msgid "Creating token..."
 msgstr "Token wird erstellt..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Aktueller Standort"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Benutzerdefiniert"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Cyan"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1168,10 +1160,6 @@ msgstr "Absteigend"
 msgid "Description"
 msgstr "Beschreibung"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Detailbereich"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1239,6 +1227,10 @@ msgstr "Download fehlgeschlagen"
 #: src/features/repository/blob-viewer.tsx
 msgid "Download file"
 msgstr "Datei herunterladen"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Dupliziert von"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1374,6 +1366,10 @@ msgstr "Kopieren fehlgeschlagen"
 msgid "Failed to create branch"
 msgstr "Branch konnte nicht erstellt werden"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Element konnte nicht erstellt werden"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -1417,6 +1413,7 @@ msgid "Failed to delete token"
 msgstr "Token konnte nicht gelöscht werden"
 
 #: src/features/repository/blob-viewer.tsx
+#: src/features/repository/blob-viewer.tsx
 msgid "Failed to download"
 msgstr "Download fehlgeschlagen"
 
@@ -1452,6 +1449,7 @@ msgstr "Branches konnten nicht geladen werden"
 msgid "Failed to load commit"
 msgstr "Commit konnte nicht geladen werden"
 
+#: src/features/repository/file-browser.tsx
 #: src/features/repository/file-browser.tsx
 msgid "Failed to load files"
 msgstr "Dateien konnten nicht geladen werden"
@@ -1578,10 +1576,8 @@ msgstr "Anhang konnte nicht hochgeladen werden"
 msgid "feature/my-feature"
 msgstr "feature/my-feature"
 
-#: src/routes/_authenticated/$repoId_.blob.$ref.$.tsx
-#: src/routes/_authenticated/$repoId_.history.$ref.$.tsx
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
 msgid "file"
 msgstr "Datei"
 
@@ -1592,9 +1588,8 @@ msgstr "Dateioptionen"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
+#: src/features/repository/pages.tsx
 #: src/features/repository/tabs.tsx
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
 msgid "Files"
 msgstr "Dateien"
 
@@ -1649,6 +1644,11 @@ msgstr "Von: {0}"
 msgid "Go back"
 msgstr "Zurück"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Grün"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "Gruppe"
@@ -1662,6 +1662,10 @@ msgstr "Gruppieren nach"
 msgid "Group: {0}"
 msgstr "Gruppe: {0}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Hex-Code"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 #: src/features/repository/blob-viewer.tsx
 #: src/features/repository/blob-viewer.tsx
@@ -1670,8 +1674,7 @@ msgid "History"
 msgstr "Verlauf"
 
 #. placeholder {0}: data.name
-#: src/routes/_authenticated/$repoId_.history.$ref.$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
+#: src/features/repository/pages.tsx
 msgid "History of {fileName} - {0}"
 msgstr "Verlauf von {fileName} - {0}"
 
@@ -1687,6 +1690,8 @@ msgid "Hot"
 msgstr "Heiß"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -1761,6 +1766,10 @@ msgstr "Zuletzt verwendet {0}"
 msgid "Layout"
 msgstr "Layout"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Nur Buchstaben, Ziffern, Bindestriche und Unterstriche"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Nur Buchstaben, Zahlen, Leerzeichen, Bindestriche und Schrägstriche"
@@ -1770,6 +1779,8 @@ msgid "Light"
 msgstr "Hell"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Verknüpfungen"
@@ -1783,6 +1794,7 @@ msgid "Load diff"
 msgstr "Diff laden"
 
 #: ../../../lib/web/src/components/ui/load-more.tsx
+#: src/features/repository/file-browser.tsx
 #: src/features/repository/file-history.tsx
 msgid "Load more"
 msgstr "Mehr laden"
@@ -1860,6 +1872,7 @@ msgid "Members"
 msgstr "Mitglieder"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Menü"
 
@@ -1895,6 +1908,8 @@ msgstr "Montag"
 msgid "Month"
 msgstr "Monat"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "More actions"
 msgstr "Weitere Aktionen"
@@ -1902,6 +1917,11 @@ msgstr "Weitere Aktionen"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Weitere Optionen"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Verschieben nach"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -1919,6 +1939,7 @@ msgstr "Wird auf {0} verschoben"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/repository/create-repository-dialog.tsx
 msgid "Name"
 msgstr "Name"
@@ -2106,6 +2127,7 @@ msgstr "Keine Ansichten"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2168,10 +2190,6 @@ msgstr "Nummer"
 msgid "Older history was not searched"
 msgstr "Älterer Verlauf wurde nicht durchsucht"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Ein"
-
 #: src/features/repository/repository-tabs.tsx
 msgid "Only the creator of a branch or tag may write to it"
 msgstr "Nur der Ersteller eines Branches oder Tags darf in ihn schreiben"
@@ -2188,7 +2206,6 @@ msgstr "Aktionen öffnen"
 msgid "Open menu"
 msgstr "Menü öffnen"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Navigation öffnen"
@@ -2219,6 +2236,11 @@ msgstr "Optionsname"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Optionen"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Orange"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2295,6 +2317,11 @@ msgstr "Dieses Repository und alle zugehörigen Daten endgültig löschen"
 msgid "Pick {0} to compare"
 msgstr "{0} zum Vergleichen auswählen"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Rosa"
+
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
 #: ../../../lib/web/src/features/errors/route-error.tsx
@@ -2349,6 +2376,10 @@ msgid "Processing…"
 msgstr "Wird verarbeitet…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Prompt auf Standard zurückgesetzt"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Prompt gespeichert"
 
@@ -2400,6 +2431,11 @@ msgstr "Aufnahme fehlgeschlagen. Bitte versuchen Sie es erneut."
 msgid "Recording produced no audio"
 msgstr "Die Aufnahme enthält kein Audio"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Rot"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Weiterleitung zur Anmeldung."
@@ -2437,19 +2473,13 @@ msgstr "Erinnerung"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "Entfernen"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Filter {0} entfernen"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2484,6 +2514,10 @@ msgstr "Element entfernen"
 msgid "Remove link"
 msgstr "Link entfernen"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Mitglied entfernen"
+
 #: src/features/repository/repository-tabs.tsx
 msgid "Removing access..."
 msgstr "Zugriff wird entfernt..."
@@ -2512,10 +2546,11 @@ msgstr "Wiederholt sich"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Antworten"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Antwort an {0}"
@@ -2526,24 +2561,13 @@ msgstr "Antwort an {0}"
 msgid "Repositories"
 msgstr "Repositorys"
 
-#: src/routes/_authenticated/$repoId_.blob.$ref.$.tsx
-#: src/routes/_authenticated/$repoId_.blob.$ref.$.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
 #: src/routes/_authenticated/$repoId_.branches.tsx
-#: src/routes/_authenticated/$repoId_.commit.$sha.tsx
 #: src/routes/_authenticated/$repoId_.commits.tsx
-#: src/routes/_authenticated/$repoId_.compare.$.tsx
-#: src/routes/_authenticated/$repoId_.history.$ref.$.tsx
 #: src/routes/_authenticated/$repoId_.tags.tsx
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
-#: src/routes/_authenticated/$repoId.tsx
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/compare/$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
-#: src/routes/_authenticated/index.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
 msgid "Repository"
 msgstr "Repository"
 
@@ -2555,7 +2579,6 @@ msgstr "Repository erstellt"
 msgid "Repository deleted"
 msgstr "Repository gelöscht"
 
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
 #: src/routes/_authenticated/$repoId.tsx
 msgid "Repository ID is required"
 msgstr "Repository-ID ist erforderlich"
@@ -2563,10 +2586,6 @@ msgstr "Repository-ID ist erforderlich"
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository name is required"
 msgstr "Repository-Name ist erforderlich"
-
-#: src/routes/_authenticated/commit/$sha.tsx
-msgid "Repository not found"
-msgstr "Repository nicht gefunden"
 
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository renamed"
@@ -2618,12 +2637,9 @@ msgid "RSS access revoked"
 msgstr "RSS-Zugriff widerrufen"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS-Feed"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS-URL in die Zwischenablage kopiert"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2660,7 +2676,6 @@ msgstr "Einstellungen werden gespeichert..."
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2872,6 +2887,11 @@ msgstr "Seit der Verzweigung"
 msgid "Single line of text only"
 msgstr "Nur einzeilige Texteingabe"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Schiefergrau"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -2984,6 +3004,11 @@ msgctxt "git tags"
 msgid "Tags"
 msgstr "Tags"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Blaugrün"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3052,11 +3077,7 @@ msgstr "Diese Datei kann mit diesen Optionen nicht verglichen werden."
 msgid "This file is too large to display ({0})"
 msgstr "Diese Datei ist zu groß zum Anzeigen ({0})"
 
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/commit/$sha.tsx
-#: src/routes/_authenticated/compare/$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
+#: src/features/repository/pages.tsx
 msgid "This page requires a repository context."
 msgstr "Diese Seite benötigt einen Repository-Kontext."
 
@@ -3090,13 +3111,6 @@ msgstr "Nach"
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
 msgstr "Abschnitt ein-/ausklappen"
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Seitenleiste umschalten"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
@@ -3195,9 +3209,10 @@ msgstr "Vereinigte Staaten"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3316,6 +3331,11 @@ msgstr "Ansichtssteuerungen"
 msgid "View file"
 msgstr "Datei anzeigen"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Violett"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Sprachaufnahme wird in diesem Browser nicht unterstützt"
@@ -3326,7 +3346,6 @@ msgid "Watch"
 msgstr "Beobachten"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Beobachtet"
 
@@ -3342,6 +3361,11 @@ msgstr "Wir haben einen Bestätigungscode an <0>{0}</0> gesendet. Geben Sie den 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"
 msgstr "Mittwoch"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Weiß"
 
 #: src/features/repository/repository-diff.tsx
 msgid "Whole files"

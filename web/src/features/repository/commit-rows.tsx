@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Card, CardContent, EntityAvatar, useFormat } from '@mochi/web'
 import { GitCommit } from 'lucide-react'
@@ -11,17 +12,20 @@ import { PickBox } from './commit-picker'
 
 // A list of commits, each opening its commit page. path carries a file or
 // folder through, so the commit page shows that one's changes. With a picker,
-// each row can be picked for comparing.
+// each row can be picked for comparing; trailing puts a control of the row's
+// own at its end.
 export function CommitRows({
   commits,
   fingerprint,
   path,
   picker,
+  trailing,
 }: {
   commits: Commit[]
   fingerprint: string
   path?: string
   picker?: { picked: string[]; toggle: (sha: string) => void }
+  trailing?: (commit: Commit) => ReactNode
 }) {
   const { formatTimestamp } = useFormat()
   return (
@@ -65,6 +69,7 @@ export function CommitRows({
                 {commit.sha.substring(0, 7)}
               </code>
             </Link>
+            {trailing?.(commit)}
           </div>
         ))}
       </CardContent>

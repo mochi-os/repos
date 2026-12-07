@@ -12,7 +12,6 @@ export interface Repository {
   path: string
   description: string
   default_branch: string
-  size: number
   owner: number // 1 = locally owned, 0 = subscribed remote
   server: string // Remote server URL (empty for local repos)
   created: string
@@ -27,7 +26,6 @@ export interface InfoResponse {
   path?: string
   description?: string
   default_branch?: string
-  size?: number
   created?: string
   updated?: string
   allow_read?: boolean
@@ -148,6 +146,9 @@ export interface TreeResponse {
   ref: string
   path: string
   entries: TreeEntry[]
+  // More entries follow, asked for after the last of these. A server that
+  // lists a folder whole sends false or nothing.
+  more?: boolean
 }
 
 export interface BlobResponse {
@@ -157,6 +158,8 @@ export interface BlobResponse {
   size: number
   binary: boolean
   content?: string
+  // The server serves the file's bytes for download (the raw action).
+  raw?: boolean
 }
 
 export interface CreateRepoRequest {
@@ -180,7 +183,9 @@ export interface RecommendedRepository {
   name: string
   blurb: string
   fingerprint: string
-  server: string
+  // Sent by releases before the subscribe found the repository through its
+  // own directory entry.
+  server?: string
 }
 
 export interface RecommendationsResponse {

@@ -101,6 +101,12 @@ function computeApiBasepath(
   return '/'
 }
 
+// The address of an action at the base a request naming none goes to: where a
+// link the browser follows itself, such as a download, points.
+export function actionAddress(url: string): string {
+  return computeApiBasepath() + url
+}
+
 // The shared client supplies what every app needs: the bearer token gated on
 // the request origin, cookie handling inside the shell, multipart boundaries,
 // and the response interceptors that catch an HTML page where data was

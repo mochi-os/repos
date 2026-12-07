@@ -4,4 +4,4 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import configuration from '@mochi/web/configuration/vite'
 
-export default configuration({ directory: __dirname, base: '/repositories/' })
+export default configuration({ directory: __dirname })

@@ -18,7 +18,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  Header,
   Main,
   PageHeader,
   usePageTitle,
@@ -59,11 +58,8 @@ import {
 } from '@/hooks/use-repos-storage'
 import { useSubscribe, useUnsubscribe } from '@/hooks/use-repository'
 import { InlineRepoSearch } from '@/features/repository/inline-repo-search'
-import { RepositoryActions } from '@/features/repository/repository-actions'
-import {
-  RepositoryTabs,
-  type RepositoryTabId,
-} from '@/features/repository/repository-tabs'
+import { RepositoryHome } from '@/features/repository/pages'
+import type { RepositoryTabId } from '@/features/repository/repository-tabs'
 
 const validTabs: RepositoryTabId[] = [
   'files',
@@ -149,58 +145,19 @@ function IndexPage() {
   return <RepositoryListPage repositories={data.repositories} />
 }
 
+// The repository a page is routed to (its own domain, or a direct entity
+// address) is shown as under its own address.
 function RepositoryHomePage({ data }: { data: InfoResponse }) {
-  const { t } = useLingui()
   const { tab } = Route.useSearch()
   const navigate = Route.useNavigate()
-
-  const setActiveTab = (newTab: RepositoryTabId) => {
-    void navigate({ search: { tab: newTab }, replace: true })
-  }
-
-  const name = data.name || t`Repository`
-  const fingerprint = data.fingerprint || data.id!
-  usePageTitle(name)
-
   return (
-    <>
-      <Header className='border-b-0'>
-        <div className='flex w-full items-center justify-between gap-2'>
-          <div className='flex min-w-0 items-center gap-2'>
-            <FolderGit2 className='h-5 w-5 shrink-0' />
-            <h1 className='truncate text-lg font-semibold'>{name}</h1>
-          </div>
-          <RepositoryActions
-            fingerprint={fingerprint}
-            name={name}
-            path={data.path || ''}
-            downloadRef={
-              (tab ?? 'files') === 'files'
-                ? data.default_branch || 'HEAD'
-                : undefined
-            }
-            allowRead={data.allow_read}
-            subscription={data.remote ? { repoId: data.id!, name } : undefined}
-          />
-        </div>
-      </Header>
-      <Main spacingY='xs'>
-        <RepositoryTabs
-          repoId={data.id!}
-          fingerprint={fingerprint}
-          name={name}
-          path={data.path || ''}
-          defaultBranch={data.default_branch || 'main'}
-          description={data.description}
-          allowRead={data.allow_read}
-          privacy={data.privacy}
-          writers={data.writers}
-          isOwner={data.isAdmin}
-          activeTab={tab ?? 'files'}
-          onTabChange={setActiveTab}
-        />
-      </Main>
-    </>
+    <RepositoryHome
+      data={{ ...data, repoId: data.fingerprint || data.id || '' }}
+      tab={tab}
+      onTabChange={(next) =>
+        void navigate({ search: { tab: next }, replace: true })
+      }
+    />
   )
 }
 

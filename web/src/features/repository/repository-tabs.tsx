@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useState, useCallback, useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useRouter } from '@tanstack/react-router'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
   CardDescription,
@@ -35,7 +35,7 @@ import { Check, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react'
 import endpoints from '@/api/endpoints'
 import { reposRequest, appBasePath, repoBasePath } from '@/api/request'
 import { DISALLOWED_NAME_CHARS, isValidPath } from '@/lib/validation'
-import { useTree, useBranches, repoKeys } from '@/hooks/use-repository'
+import { useTreeListing, useBranches, repoKeys } from '@/hooks/use-repository'
 import { RefSelector } from '@/components/ref-selector'
 import { BranchesList } from './branches-list'
 import { CommitsList } from './commits-list'
@@ -193,15 +193,19 @@ function FilesTab({
   fingerprint: string
   currentRef: string
 }) {
-  const { data, isLoading, error } = useTree(repoId, currentRef, '')
+  const listing = useTreeListing(repoId, currentRef, '')
   return (
     <FileListing
       fingerprint={fingerprint}
       currentRef={currentRef}
       currentPath=''
-      entries={data?.entries || []}
-      isLoading={isLoading}
-      error={error}
+      entries={listing.entries}
+      isLoading={listing.isLoading}
+      error={listing.error}
+      more={listing.more}
+      onLoadMore={() => void listing.loadMore()}
+      loadingMore={listing.loadingMore}
+      moreError={listing.moreError}
     />
   )
 }
@@ -244,7 +248,15 @@ export function GeneralSettingsTab({
 }: GeneralSettingsTabProps) {
   const { t } = useLingui()
   const navigate = useNavigate()
+  const router = useRouter()
   const queryClient = useQueryClient()
+  // The page draws the route loader's info - the header, the browser title,
+  // the description above the tabs - so a change runs the loader again, not
+  // only the list's query.
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: repoKeys.info() })
+    void router.invalidate()
+  }
   const [currentName, setCurrentName] = useState(initialName || '')
   const [currentPath, setCurrentPath] = useState(initialPath || '')
   const [description, setDescription] = useState(initialDescription || '')
@@ -278,9 +290,7 @@ export function GeneralSettingsTab({
         settings,
         { baseURL: repoBasePath(repoId) }
       ),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: repoKeys.info() })
-    },
+    onSuccess: refresh,
   })
 
   const deleteRepo = useMutation({
@@ -341,7 +351,7 @@ export function GeneralSettingsTab({
         }
       )
       setCurrentName(trimmedName)
-      queryClient.invalidateQueries({ queryKey: repoKeys.info() })
+      refresh()
       setIsEditingName(false)
     } catch {
       // toast already shown
@@ -391,7 +401,7 @@ export function GeneralSettingsTab({
         }
       )
       setCurrentPath(trimmedPath)
-      queryClient.invalidateQueries({ queryKey: repoKeys.info() })
+      refresh()
       setIsEditingPath(false)
     } catch {
       // toast already shown

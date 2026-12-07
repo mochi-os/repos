@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BlobViewer } from './blob-viewer'
 
@@ -21,9 +21,20 @@ vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
   useNavigate: () => vi.fn(),
 }))
+const shell = vi.hoisted(() => ({
+  download: vi.fn(),
+  save: vi.fn(),
+}))
+
 vi.mock('@mochi/web', async (importOriginal) => ({
   ...(await importOriginal()),
   useFormat: () => ({ formatFileSize: (size: number) => `${size} B` }),
+  shellDownload: shell.download,
+  shellSaveBlob: shell.save,
+}))
+vi.mock('@/api/request', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/request')>()),
+  actionAddress: (url: string) => `/repositories/repo/-/${url}`,
 }))
 
 function show(content: string) {
@@ -160,5 +171,63 @@ describe('file lines', () => {
     expect(chunks(container)[0].style).toContain(
       `contain-intrinsic-width: auto calc(${Math.round((1 + width) * 10) / 10}ch + 4rem + 1px);`
     )
+  })
+})
+
+// #1016: Download saves the file as the repository holds it, of any size or
+// encoding, from the raw action; it used to rebuild a text file from the JSON
+// answer's text and offered nothing for a binary or large file.
+describe('download', () => {
+  function showFile(fields: Record<string, unknown>) {
+    hooks.useBlob.mockReturnValue({
+      data: { size: 2048, binary: true, ...fields },
+      isLoading: false,
+      error: null,
+    })
+    render(
+      <I18nProvider i18n={i18n}>
+        <BlobViewer
+          repoId='repo'
+          fingerprint='repo-fingerprint'
+          gitRef='main'
+          path='images/logo.png'
+          name='Repository'
+        />
+      </I18nProvider>
+    )
+  }
+
+  beforeEach(() => {
+    shell.download.mockReset().mockResolvedValue(true)
+    shell.save.mockReset().mockResolvedValue(true)
+  })
+
+  it('follows the raw action for a binary file', () => {
+    showFile({ raw: true })
+    fireEvent.click(screen.getByRole('button', { name: 'Download file' }))
+    expect(shell.download).toHaveBeenCalledWith(
+      '/repositories/repo/-/raw/main/images/logo.png',
+      'logo.png'
+    )
+    expect(shell.save).not.toHaveBeenCalled()
+  })
+
+  it('follows the raw action for a text file too, never rebuilding it', () => {
+    showFile({ raw: true, binary: false, content: 'text' })
+    fireEvent.click(screen.getByRole('button', { name: 'Download file' }))
+    expect(shell.download).toHaveBeenCalled()
+    expect(shell.save).not.toHaveBeenCalled()
+  })
+
+  it('saves the text it was sent where the server serves no bytes', () => {
+    showFile({ binary: false, content: 'text' })
+    fireEvent.click(screen.getByRole('button', { name: 'Download file' }))
+    expect(shell.save).toHaveBeenCalled()
+    expect(shell.download).not.toHaveBeenCalled()
+  })
+
+  it('offers no download of a binary file the server serves no bytes of', () => {
+    showFile({})
+    expect(screen.queryByRole('button', { name: 'Download file' })).toBeNull()
   })
 })

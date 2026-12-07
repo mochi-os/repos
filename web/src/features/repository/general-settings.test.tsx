@@ -15,7 +15,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GeneralSettingsTab } from './repository-tabs'
 
-const state = vi.hoisted(() => ({ post: vi.fn() }))
+const state = vi.hoisted(() => ({ post: vi.fn(), invalidate: vi.fn() }))
 
 vi.mock('@/api/request', async (original) => ({
   ...(await original<typeof import('@/api/request')>()),
@@ -27,9 +27,10 @@ vi.mock('@/api/request', async (original) => ({
 vi.mock('@tanstack/react-router', async (original) => ({
   ...(await original<typeof import('@tanstack/react-router')>()),
   useNavigate: () => vi.fn(),
+  useRouter: () => ({ invalidate: state.invalidate }),
 }))
 
-const repository = '1sfEACmTnQhBVgquGhaCs8Jw4SXKF9XY2apnUwJ63duq2QSxh5'
+const repository = '1TestEntityAbcdefghijkmnopqrstuvwxyz23456789ABCDEF'
 
 function show(writers?: string) {
   render(
@@ -55,6 +56,7 @@ beforeEach(() => {
   i18n.load('en', {})
   i18n.activate('en')
   state.post.mockReset().mockResolvedValue({ success: true })
+  state.invalidate.mockReset().mockResolvedValue(undefined)
 })
 
 afterEach(cleanup)
@@ -95,5 +97,28 @@ describe('GeneralSettingsTab writers switch', () => {
     await waitFor(() =>
       expect(control.getAttribute('aria-checked')).toBe('false')
     )
+    expect(state.invalidate).not.toHaveBeenCalled()
+  })
+})
+
+// The page draws the route loader's info, so a saved change runs the loader
+// again: the header, the browser title and the description above the tabs
+// kept the old values until the user left the page.
+describe('GeneralSettingsTab after a change', () => {
+  it('reads the repository again once a setting is saved', async () => {
+    fireEvent.click(show('access'))
+    await waitFor(() => expect(state.invalidate).toHaveBeenCalled())
+  })
+
+  it('reads the repository again once it is renamed', async () => {
+    show()
+    fireEvent.click(screen.getByRole('button', { name: 'Edit name' }))
+    const input = screen.getByDisplayValue('Writers')
+    fireEvent.change(input, { target: { value: 'Renamed' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await waitFor(() =>
+      expect(state.post).toHaveBeenCalledWith('rename', { name: 'Renamed' })
+    )
+    await waitFor(() => expect(state.invalidate).toHaveBeenCalled())
   })
 })

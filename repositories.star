@@ -17,7 +17,34 @@ def broadcast_integer(value, fallback=0):
         return int(value)
     return fallback
 
-def remote_error(a, response, code=502):
+# The error keys this app's owner side answers a peer with: its event_*
+# handlers and the answers a requester builds for itself (part_gather,
+# remote_request). A key from anywhere else is shown as errors.remote, since
+# core shows a key its catalogue lacks as the text it is, so an owner could
+# otherwise put any words it liked in front of its subscribers.
+REMOTE_ERRORS = [
+    "errors.access_denied",
+    "errors.branch_protected",
+    "errors.commit_not_found",
+    "errors.commit_sha_is_required",
+    "errors.file_not_found",
+    "errors.format_must_be_zip_tar_gz_or_tar_bz2",
+    "errors.invalid_commit_sha",
+    "errors.invalid_data",
+    "errors.invalid_ref",
+    "errors.no_common_history",
+    "errors.path_is_required",
+    "errors.ref_not_found_remote",
+    "errors.remote",
+    "errors.repositories_service_unavailable",
+    "errors.repository_not_found",
+    "errors.repository_source_and_target_required",
+    "errors.too_many_requests",
+]
+
+# path is the file the request named, which errors.file_not_found names: the
+# one key an owner sends that takes an argument, and one the requester knows.
+def remote_error(a, response, code=502, path=""):
     # Both fields are peer-supplied. a.error.label takes an integer status and
     # a string key, and a status outside the error range would answer as if
     # the request had succeeded, so anything else falls back to the default.
@@ -29,14 +56,55 @@ def remote_error(a, response, code=502):
     if status == 401:
         status = 502
     key = response.get("error")
-    if type(key) != "string" or not key:
+    if type(key) != "string" or key not in REMOTE_ERRORS:
         key = "errors.remote"
     if response.get("transport"):
-        mochi.log.info("Remote transport error: %s", key)
+        mochi.log.info("Remote transport error: %s", response.get("error"))
         a.error.label(status, "errors.remote")
+    elif key == "errors.file_not_found":
+        a.error.label(status, key, path=path)
     else:
         # The remote sends a stable label key; localise it in the caller's language.
         a.error.label(status, key)
+
+# The fields of an owner's answer to each event that a page or a caller reads,
+# with the type each must hold. A field absent from the answer is let through:
+# the owner omits what it has not got (a binary file's content).
+REMOTE_SHAPES = {
+    "info": {"id": "string", "name": "string", "path": "string", "description": "string", "default_branch": "string", "allow_read": "bool"},
+    "commits": {"ref": "string", "commits": "list"},
+    "commit": {"commit": "dict"},
+    "diff": {"base": "string", "head": "string", "start": "string", "diff": "string", "commits": "list", "partial": "bool"},
+    "history": {"ref": "string", "path": "string", "commits": "list", "partial": "bool"},
+    "tree": {"ref": "string", "path": "string", "entries": "list", "more": "bool"},
+    "blob": {"ref": "string", "path": "string", "sha": "string", "size": "int", "binary": "bool", "content": "string", "raw": "bool"},
+    "merge/check": {"mergeable": "bool", "can_merge": "bool", "conflicts": "list"},
+    "merge": {"success": "bool", "conflicts": "list"},
+}
+
+# remote_request(repo_id, event, body, peer=None) -> dict: The owner's answer
+# to event, or an error answer where it sent something other than a dict, or a
+# field a page reads (REMOTE_SHAPES) of the wrong type. mochi.remote.request
+# returns whatever the far side wrote, and .get on a list or a string would
+# abort the action as a server fault on this server.
+def remote_request(repo_id, event, body, peer=None):
+    response = mochi.remote.request(repo_id, "repositories", event, body, peer)
+    if type(response) != "dict":
+        return {"error": "errors.remote", "code": 502}
+    if response.get("error"):
+        return response
+    for field, kind in REMOTE_SHAPES.get(event, {}).items():
+        value = response.get(field)
+        if value == None:
+            continue
+        actual = type(value)
+        if actual == "tuple":
+            actual = "list"
+        elif actual == "float" and kind == "int":
+            actual = "int"
+        if actual != kind:
+            return {"error": "errors.remote", "code": 502}
+    return response
 
 def database_upgrade(version):
     if version == 2:
@@ -58,6 +126,22 @@ def database_upgrade(version):
         # is already the single "*" deny core takes as a veto.
         for row in mochi.db.rows("select id from repositories where owner=1") or []:
             access_widen(row["id"])
+    if version == 5:
+        # size was laid at 0 and nothing ever wrote it.
+        if any([c["name"] == "size" for c in mochi.db.table("repositories")]):
+            mochi.db.execute("alter table repositories drop column size")
+    if version == 6:
+        # The names and paths of a user's own repositories are unique, which
+        # action_create's two looks could not make so: two creations at once
+        # both passed them. A database already holding a name or a path twice
+        # keeps its rows, which are the user's to rename, and goes without that
+        # index; the log says so.
+        for column in ["name", "path"]:
+            held = mochi.db.rows("select " + column + " as value, count(*) as copies from repositories where owner=1 and " + column + "!='' group by " + column + " having count(*)>1") or []
+            if held:
+                mochi.log.info("Repositories: %d %s(s) held by more than one of this account's repositories, so they are not made unique: %s", len(held), column, ", ".join([str(row["value"]) for row in held]))
+                continue
+            mochi.db.execute("create unique index if not exists repositories_unique_" + column + " on repositories(" + column + ") where owner=1 and " + column + "!=''")
 
 # Database schema
 def database_create():
@@ -68,7 +152,6 @@ def database_create():
             path text not null default '',
             description text not null default '',
             default_branch text not null default 'main',
-            size integer not null default 0,
             owner integer not null default 1,
             server text not null default '',
             fingerprint text not null default '',
@@ -80,6 +163,10 @@ def database_create():
     mochi.db.execute("create index repositories_path on repositories(path)")
     mochi.db.execute("create index repositories_owner on repositories(owner)")
     mochi.db.execute("create index repositories_fingerprint on repositories(fingerprint)")
+    # A user's own repositories hold each name and path once; subscribed copies
+    # of other people's repositories may share them.
+    mochi.db.execute("create unique index repositories_unique_name on repositories(name) where owner=1 and name!=''")
+    mochi.db.execute("create unique index repositories_unique_path on repositories(path) where owner=1 and path!=''")
 
     # Subscribers table - tracks who subscribes to local repositories
     mochi.db.execute("""
@@ -163,10 +250,27 @@ def event_text(e, field, fallback=""):
 # enough that the row count cannot be driven up without bound.
 subscribers_maximum = 10000
 
-# Minimum gap between archive builds for one repository. action_archive is
-# public, so an anonymous caller can ask for a full archive of any ref in any
-# of three formats, and each request rebuilds one from scratch.
+# Minimum gap between archive builds for one repository by one caller.
+# action_archive is public, so an anonymous caller can ask for a full archive
+# of any ref in any of three formats, and each request rebuilds one from
+# scratch.
 archive_age = 10
+
+# archive_throttled(repo_id, caller) -> bool: Whether caller asked for an
+# archive of the repository within archive_age, stamping the request when it
+# did not. The clock is per caller, so one caller's downloads keep nobody else
+# waiting: a signed-in caller or a peer by its identity, and the anonymous
+# callers of a repository together, since an app is not told their address.
+# Kept in the cache, whose entry age is meant for such bookkeeping, of the
+# account the request works on: the owner's for an anonymous caller and for a
+# peer's request, the caller's own when signed in.
+def archive_throttled(repo_id, caller):
+    name = "throttle/archive/%s/%s" % (repo_id, caller if mochi.text.valid(caller, "entity") else "anonymous")
+    age = mochi.cache.age(name)
+    if age != None and age < archive_age:
+        return True
+    mochi.cache.write(name, "")
+    return False
 
 # Minimum gap between unsubscribe replies to one sender - see unsubscribe_stale.
 unsubscribe_stale_age = 3600
@@ -228,6 +332,58 @@ def valid_server(server):
         return False
     return len(server) <= 256 and mochi.text.valid(server, "url")
 
+# The most entries one page of a directory listing holds; core lists no more
+# in one call.
+TREE_PAGE = 1000
+
+# The longest entry name a page may start after: git keeps a name in a tree
+# entry of its own, which no file system lets run past 4096 bytes.
+TREE_AFTER = 4096
+
+# tree_paged() -> bool: Whether the core lists a directory in pages, which
+# mochi.git.tree's after and limit keywords ask for. They arrived in the same
+# core release as mochi.git.blob.write, so that is what is tested: an older
+# core refuses the keywords, which Starlark cannot catch. On a core that pages,
+# a directory of more than 10,000 entries can only be listed in pages.
+def tree_paged():
+    return hasattr(mochi.git.blob, "write")
+
+# tree_present(repo_id, ref, path) -> bool: Whether ref names a commit holding
+# directory path. One entry is asked for where the core pages, so a directory
+# too large to list whole is not refused.
+def tree_present(repo_id, ref, path):
+    if tree_paged():
+        return mochi.git.tree(repo_id, ref, path, limit=1) != None
+    return mochi.git.tree(repo_id, ref, path) != None
+
+# tree_page(repo_id, ref, path, after, limit) -> dict or None: The entries of
+# directory path after the one named after, at most limit of them in git's
+# order, as {"entries", "more"}; None for a ref or path not found. A core that
+# cannot page answers the whole directory, with no more.
+def tree_page(repo_id, ref, path, after, limit):
+    if tree_paged():
+        return mochi.git.tree(repo_id, ref, path, after=after, limit=limit)
+    entries = mochi.git.tree(repo_id, ref, path)
+    if entries == None:
+        return None
+    return {"entries": entries, "more": False}
+
+# tree_window(after, limit) -> (after, limit) or None: A listing's page as a
+# client or a peer asked for it, None where either is not one. No limit is a
+# whole page.
+def tree_window(after, limit):
+    if type(after) != "string" or len(after) > TREE_AFTER or "/" in after:
+        return None
+    if limit == "" or limit == None:
+        return (after, TREE_PAGE)
+    limit = str(limit)
+    if not mochi.text.valid(limit, "integer"):
+        return None
+    limit = int(limit)
+    if limit < 1 or limit > TREE_PAGE:
+        limit = TREE_PAGE
+    return (after, limit)
+
 # Resolve a ref and file path from a combined path like "feature/hello-world/src/main.ts".
 # Tries progressively longer prefixes as git refs until one matches.
 def resolve_ref(repo_id, combined):
@@ -247,8 +403,7 @@ def resolve_ref(repo_id, combined):
         candidate = "/".join(parts[:i])
         if not valid_ref(candidate):
             continue
-        root = mochi.git.tree(repo_id, candidate, "")
-        if root != None:
+        if tree_present(repo_id, candidate, ""):
             return (candidate, "/".join(parts[i:]))
     # No valid ref found; return full path as ref (will produce a proper error later)
     return (combined, "")
@@ -261,11 +416,11 @@ def action_info_class(a):
         # database is the caller's own on every route, hosted domain included:
         # core resolves the owner to the authenticated user for a class-level
         # request, so every row is theirs or one they subscribed to.
-        repos = mochi.db.rows("select id, name, path, description, default_branch, size, owner, server, created, updated from repositories")
+        repos = mochi.db.rows("select id, name, path, description, default_branch, owner, server, created, updated from repositories")
     else:
         # Anonymous users see only local repositories with public read access.
         # access-ok: the rows are the route owner's own (owner=1), and each is kept below only if allowed(None, id, "read")
-        repos = mochi.db.rows("select id, name, path, description, default_branch, size, owner, server, created, updated from repositories where owner=1")
+        repos = mochi.db.rows("select id, name, path, description, default_branch, owner, server, created, updated from repositories where owner=1")
         if repos:
             visible = []
             for repo in repos:
@@ -379,6 +534,14 @@ PART_KEY = 65536
 PART_TIME = 60
 PART_GATHERED = 104857600
 
+# development(name, default) -> value: what a test sets for name on a
+# development server (mochi.development.value: "parts/rows" for PART_ROWS,
+# "parts/key" for PART_KEY, "parts/time" for PART_TIME, "parts/gathered" for
+# PART_GATHERED), so a flow can page a small repository without rewriting this
+# file; default everywhere else, and on a core from before it.
+def development(name, default):
+    return mochi.development.value(name, default) if hasattr(mochi, "development") else default
+
 # part_cursor(value, name) -> bool: whether value is a cursor into list name.
 def part_cursor(value, name):
     if type(value) != "dict" or len(value) != 2 or value.get("list") != name:
@@ -386,8 +549,9 @@ def part_cursor(value, name):
     after = value.get("after")
     if type(after) not in ["list", "tuple"] or len(after) > 1:
         return False
+    longest = development("parts/key", PART_KEY)
     for key in after:
-        if type(key) != "string" or len(key) > PART_KEY:
+        if type(key) != "string" or len(key) > longest:
             return False
     return True
 
@@ -398,11 +562,12 @@ def part_slice(items, name, part):
     after = part["after"][0] if part["after"] else None
     out = []
     size = 0
+    rows = development("parts/rows", PART_ROWS)
     for item in sorted(items or [], key=lambda i: i.get(key) or ""):
         if after != None and (item.get(key) or "") <= after:
             continue
         cost = 64 + len(item.get(key) or "") + len(item.get("message") or "")
-        if out and (len(out) >= PART_ROWS or size + cost > PART_BYTES):
+        if out and (len(out) >= rows or size + cost > PART_BYTES):
             return out, {"list": name, "after": [out[-1].get(key) or ""]}
         out.append(item)
         size += cost
@@ -418,8 +583,11 @@ def part_gather(repo_id, event, content, peer, name):
     first = None
     started = mochi.time.now()
     held = 0
+    rows = development("parts/rows", PART_ROWS)
+    budget = development("parts/time", PART_TIME)
+    gathered = development("parts/gathered", PART_GATHERED)
     for _ in range(PART_PARTS):
-        if first != None and mochi.time.now() - started >= PART_TIME:
+        if first != None and mochi.time.now() - started >= budget:
             return {"error": "errors.remote", "code": 502}
         reply = mochi.remote.request(repo_id, "repositories", event, dict(content, part=part), peer)
         if type(reply) != "dict" or reply.get("error"):
@@ -431,10 +599,10 @@ def part_gather(repo_id, event, content, peer, name):
                 return reply
             return {"error": "errors.remote", "code": 502}
         value = reply.get(name)
-        if type(value) not in ["list", "tuple"] or len(value) > PART_ROWS:
+        if type(value) not in ["list", "tuple"] or len(value) > rows:
             return {"error": "errors.remote", "code": 502}
         held += len(str(reply))
-        if held > PART_GATHERED:
+        if held > gathered:
             return {"error": "errors.remote", "code": 502}
         items.extend(value)
         if first == None:
@@ -460,10 +628,19 @@ def proxy_read(a, event, payload={}):
     if event in PART_KEYS:
         response = part_gather(repo_id, event, body, None, event)
     else:
-        response = mochi.remote.request(repo_id, "repositories", event, body)
+        response = remote_request(repo_id, event, body)
     if not response or response.get("error"):
-        return remote_error(a, response or {"code": 404, "error": "errors.repository_not_found"})
+        return remote_error(a, response or {"code": 404, "error": "errors.repository_not_found"}, path=body.get("path") or "")
     return {"data": response}
+
+# info_shared(response, info) -> dict: info, with whether anyone may read the
+# repository where its owner said. An owner from before it said leaves it out,
+# and the clone dialog then mints a token rather than offering an address that
+# may need one.
+def info_shared(response, info):
+    if type(response.get("allow_read")) == "bool":
+        info["allow_read"] = response["allow_read"]
+    return info
 
 # The page shape for a proxied repository. Not "remote": that flag means "I hold
 # a subscribed copy" and drives the Unsubscribe button, which would refuse here.
@@ -471,10 +648,10 @@ def proxy_info(a):
     repo_id = proxy_entity(a)
     if not repo_id:
         return a.error.label(404, "errors.repository_not_found")
-    response = mochi.remote.request(repo_id, "repositories", "info", {"repository": repo_id})
+    response = remote_request(repo_id, "info", {"repository": repo_id})
     if not response or response.get("error"):
         return remote_error(a, response or {"code": 404, "error": "errors.repository_not_found"})
-    return {"data": {
+    return {"data": info_shared(response, {
         "entity": True,
         "id": repo_id,
         "fingerprint": mochi.entity.fingerprint(repo_id),
@@ -482,16 +659,22 @@ def proxy_info(a):
         "path": remote_field("path", response.get("path"), ""),
         "description": remote_field("description", response.get("description"), ""),
         "default_branch": remote_field("default_branch", response.get("default_branch"), "main"),
-        "size": 0,
         "created": "",
         "updated": "",
-        "allow_read": True,
         "privacy": "public",
         "isAdmin": False,
         "owner": 0,
         "server": "",
         "remote": False,
-    }}
+    })}
+
+# repository_shared(repo_id) -> bool: Whether anyone may read the repository,
+# so it clones without a token: its "*" read grant.
+def repository_shared(repo_id):
+    for entry in mochi.access.list.resource("repository/" + repo_id) or []:
+        if entry.get("subject") == "*" and entry.get("operation") == "read" and entry.get("grant") == 1:
+            return True
+    return False
 
 # Action: Get entity info - returns repository details for entity context
 def action_info_entity(a):
@@ -513,7 +696,7 @@ def action_info_entity(a):
         maybe_resubscribe(a, repo["id"])
         # Fetch live data from remote server (peer=None uses directory lookup)
         peer = mochi.remote.peer(server) if server else None
-        response = mochi.remote.request(repo["id"], "repositories", "info", {"repository": repo["id"]}, peer)
+        response = remote_request(repo["id"], "info", {"repository": repo["id"]}, peer)
         if not response.get("error"):
             name = remote_field("name", response.get("name"), repo["name"])
             path = remote_field("path", response.get("path"), repo.get("path", ""))
@@ -525,9 +708,9 @@ def action_info_entity(a):
                 update repositories set name = ?, path = ?, description = ?, default_branch = ?, updated = ?
                 where id = ?
             """, name, path, description, default_branch,
-                response.get("updated", repo["updated"]), repo["id"])
+                broadcast_integer(response.get("updated"), 0) or repo["updated"], repo["id"])
 
-            return {"data": {
+            return {"data": info_shared(response, {
                 "entity": True,
                 "id": repo["id"],
                 # Derived from the entity id we already hold: the fingerprint is
@@ -538,18 +721,17 @@ def action_info_entity(a):
                 "path": path,
                 "description": description,
                 "default_branch": default_branch,
-                "size": repo["size"],
                 "created": repo["created"],
                 "updated": repo["updated"],
-                "allow_read": True,
                 "privacy": "public",
                 "isAdmin": False,
                 "owner": 0,
                 "server": server,
                 "remote": True,
-            }}
+            })}
 
-        # Fall back to cached data if remote is unavailable
+        # Fall back to cached data if remote is unavailable. Whether anyone may
+        # read it is not known, so it is left out.
         return {"data": {
             "entity": True,
             "id": repo["id"],
@@ -558,10 +740,8 @@ def action_info_entity(a):
             "path": repo.get("path", ""),
             "description": repo["description"],
             "default_branch": repo["default_branch"],
-            "size": repo["size"],
             "created": repo["created"],
             "updated": repo["updated"],
-            "allow_read": True,
             "privacy": "public",
             "isAdmin": False,
             "owner": 0,
@@ -573,14 +753,7 @@ def action_info_entity(a):
     entity_info = mochi.entity.info(repo["id"])
     privacy = entity_info["privacy"] if entity_info else "private"
 
-    # Check if public read access is enabled
-    allow_read = False
-    access = mochi.access.list.resource("repository/" + repo["id"])
-    if access:
-        for entry in access:
-            if entry.get("subject") == "*" and entry.get("operation") == "read" and entry.get("grant") == 1:
-                allow_read = True
-                break
+    allow_read = repository_shared(repo["id"])
 
     # Who may write to a branch is the owner's setting, shown only to them.
     admin = check_admin_access(a, repo["id"])
@@ -593,7 +766,6 @@ def action_info_entity(a):
         "path": repo.get("path", ""),
         "description": repo["description"],
         "default_branch": repo_branch_default(repo),
-        "size": repo["size"],
         "created": repo["created"],
         "updated": repo["updated"],
         "allow_read": allow_read,
@@ -658,36 +830,53 @@ def action_create(a):
         mochi.entity.delete(entity_id)
         return a.error.label(500, "errors.failed_to_initialize_git_repository")
 
+    # The creator's grant straight away, so every step from here runs with it
+    # in place: the cleanup below among them, whose mochi.git.delete core
+    # refuses without repository write.
+    creator = a.user.identity.id if a.user and a.user.identity else ""
+    if creator:
+        mochi.access.allow(creator, "repository/" + entity_id, "*", creator)
+
     # Re-check uniqueness after the slow entity/git work: name and path are not
     # unique indexes (a failing insert would abort with nothing to clean up), so
     # a concurrent create can only be caught by looking again.
     if mochi.db.exists("select 1 from repositories where name = ?", name):
-        mochi.git.delete(entity_id)
-        mochi.entity.delete(entity_id)
+        repository_discard(entity_id, creator)
         return a.error.label(400, "errors.a_repository_with_that_name_already_exists")
     if mochi.db.exists("select 1 from repositories where path = ?", path):
-        mochi.git.delete(entity_id)
-        mochi.entity.delete(entity_id)
+        repository_discard(entity_id, creator)
         return a.error.label(400, "errors.repository_path_taken")
 
-    # Create database record
+    # Create database record. The unique indexes on an owned repository's name
+    # and path settle a race the looks above lose: the insert is ignored, and
+    # the loser is refused as a plain duplicate is.
     now = mochi.time.now()
     fp = mochi.entity.fingerprint(entity_id) or ""
-    mochi.db.execute("""
-        insert into repositories (id, name, path, description, default_branch, fingerprint, created, updated)
+    inserted = mochi.db.execute("""
+        insert or ignore into repositories (id, name, path, description, default_branch, fingerprint, created, updated)
         values (?, ?, ?, ?, 'main', ?, ?, ?)
     """, entity_id, name, path, description, fp, now, now)
-
-    # Set up access control
-    if a.user and a.user.identity:
-        mochi.access.allow(a.user.identity.id, "repository/" + entity_id, "*", a.user.identity.id)
+    if not inserted:
+        repository_discard(entity_id, creator)
+        if mochi.db.exists("select 1 from repositories where owner=1 and name=?", name):
+            return a.error.label(400, "errors.a_repository_with_that_name_already_exists")
+        return a.error.label(400, "errors.repository_path_taken")
 
     # Public read access (allow anyone to read)
     if allow_read:
-        mochi.access.allow("*", "repository/" + entity_id, "read", a.user.identity.id if a.user else "")
+        mochi.access.allow("*", "repository/" + entity_id, "read", creator)
 
     fingerprint = mochi.entity.fingerprint(entity_id)
     return {"data": {"id": entity_id, "fingerprint": fingerprint, "name": name, "path": path, "url": "/" + fingerprint}}
+
+# repository_discard(entity_id, creator): Remove a repository action_create
+# made and then refused: its git data while the creator's grant still stands,
+# then the grant, then the entity.
+def repository_discard(entity_id, creator):
+    mochi.git.delete(entity_id)
+    if creator:
+        mochi.access.revoke(creator, "repository/" + entity_id, "*")
+    mochi.entity.delete(entity_id)
 
 # Action: Update repository settings
 def action_settings_set(a):
@@ -750,7 +939,10 @@ def action_settings_set(a):
         updates.append("updated = ?")
         params.append(mochi.time.now())
         params.append(repo["id"])
-        mochi.db.execute("update repositories set " + ", ".join(updates) + " where id = ?", *params)
+        # The path's unique index settles a change racing another to the same
+        # path: the update is ignored, and refused as a plain duplicate is.
+        if not mochi.db.execute("update or ignore repositories set " + ", ".join(updates) + " where id = ?", *params):
+            return a.error.label(400, "errors.repository_path_taken")
 
         # Broadcast update to subscribers: a subscribed copy was refused above
         updated_repo = mochi.db.row("select * from repositories where id = ?", repo["id"])
@@ -797,11 +989,13 @@ def action_rename(a):
     if mochi.db.exists("select 1 from repositories where name=? and id!=?", name, repo["id"]):
         return a.error.label(400, "errors.a_repository_with_that_name_already_exists")
 
+    # Local database first: its unique index settles a rename racing another
+    # change to the same name, before the directory is told.
+    if not mochi.db.execute("update or ignore repositories set name=?, updated=? where id=?", name, mochi.time.now(), repo["id"]):
+        return a.error.label(400, "errors.a_repository_with_that_name_already_exists")
+
     # Update entity (handles directory, network publishing)
     mochi.entity.update(repo["id"], name=name)
-
-    # Update local database
-    mochi.db.execute("update repositories set name=?, updated=? where id=?", name, mochi.time.now(), repo["id"])
 
     # Broadcast update to subscribers
     updated_repo = mochi.db.row("select * from repositories where id=?", repo["id"])
@@ -1171,7 +1365,7 @@ def action_commits(a):
     if is_remote:
         # Fetch from remote server (peer=None uses directory lookup)
         peer = mochi.remote.peer(server) if server else None
-        response = mochi.remote.request(repo["id"], "repositories", "commits", {
+        response = remote_request(repo["id"], "commits", {
             "repository": repo["id"],
             "ref": ref,
             "limit": str(limit),
@@ -1218,7 +1412,7 @@ def action_commit(a):
 
     if is_remote:
         peer = mochi.remote.peer(server) if server else None
-        response = mochi.remote.request(repo["id"], "repositories", "commit", {
+        response = remote_request(repo["id"], "commit", {
             "repository": repo["id"],
             "sha": sha
         }, peer)
@@ -1354,7 +1548,7 @@ def action_diff(a):
         body = {"repository": repo["id"]}
         for key in parameters:
             body[key] = parameters[key]
-        response = mochi.remote.request(repo["id"], "repositories", "diff", body, peer)
+        response = remote_request(repo["id"], "diff", body, peer)
         if not response.get("error"):
             return {"data": response}
         return remote_error(a, response, 404)
@@ -1397,7 +1591,7 @@ def action_history(a):
         parts = combined.split("/", 1) if combined else []
         server = repo.get("server", "")
         peer = mochi.remote.peer(server) if server else None
-        response = mochi.remote.request(repo["id"], "repositories", "history", {
+        response = remote_request(repo["id"], "history", {
             "repository": repo["id"],
             "ref": parts[0] if parts else "",
             "path": parts[1] if len(parts) > 1 else "",
@@ -1436,6 +1630,13 @@ def action_diff_preference_set(a):
 
 # Action: Browse tree
 def action_tree(a):
+    # A large directory is listed a page at a time: after names the last entry
+    # of the page before.
+    window = tree_window(a.input("after", ""), a.input("limit", ""))
+    if not window:
+        return a.error.label(400, "errors.invalid_data")
+    after, limit = window
+
     repo = get_repo(a)
     if not repo:
         combined = a.input("treepath", "")
@@ -1443,6 +1644,8 @@ def action_tree(a):
         return proxy_read(a, "tree", {
             "ref": (parts[0] if parts and parts[0] else a.input("ref", "")),
             "path": (parts[1] if len(parts) > 1 else a.input("path", "")),
+            "after": after,
+            "limit": str(limit),
         })
 
     if not check_read_access(a, repo["id"]):
@@ -1476,22 +1679,23 @@ def action_tree(a):
     if is_remote:
         # Fetch from remote server
         peer = mochi.remote.peer(server) if server else None
-        response = mochi.remote.request(repo["id"], "repositories", "tree", {
+        response = remote_request(repo["id"], "tree", {
             "repository": repo["id"],
             "ref": ref,
-            "path": path
+            "path": path,
+            "after": after,
+            "limit": str(limit),
         }, peer)
         if not response.get("error"):
             return {"data": response}
         return remote_error(a, response)
 
     # Local repository
-    tree = mochi.git.tree(repo["id"], ref, path)
+    tree = tree_page(repo["id"], ref, path, after, limit)
     if tree == None:
         # Check if ref exists by trying to get tree at root
         if path:
-            root_tree = mochi.git.tree(repo["id"], ref, "")
-            if root_tree == None:
+            if not tree_present(repo["id"], ref, ""):
                 return a.error.label(404, "errors.ref_not_found", ref=ref)
             return a.error.label(404, "errors.path_not_found", path=path)
         if repository_empty(repo["id"]):
@@ -1500,13 +1704,15 @@ def action_tree(a):
                 "ref": ref,
                 "path": path,
                 "entries": [],
+                "more": False,
             }}
         return a.error.label(404, "errors.ref_not_found", ref=ref)
 
     return {"data": {
         "ref": ref,
         "path": path,
-        "entries": tree or [],
+        "entries": tree["entries"] or [],
+        "more": tree["more"],
     }}
 
 # Action: Get blob content
@@ -1548,22 +1754,22 @@ def action_blob(a):
     if is_remote:
         # Fetch from remote server
         peer = mochi.remote.peer(server) if server else None
-        response = mochi.remote.request(repo["id"], "repositories", "blob", {
+        response = remote_request(repo["id"], "blob", {
             "repository": repo["id"],
             "ref": ref,
             "path": path
         }, peer)
         if not response.get("error"):
             return {"data": response}
-        # Fall through to error if remote unavailable
-        return a.error.label(404, "errors.file_not_found", path=path)
+        # The owner's own refusal, as for every other read: it used to read
+        # "file not found" whatever the owner said.
+        return remote_error(a, response, 404, path=path)
 
     # Local repository
     blob = mochi.git.blob.get(repo["id"], ref, path)
     if not blob:
         # Check if ref exists
-        root_tree = mochi.git.tree(repo["id"], ref, "")
-        if root_tree == None:
+        if not tree_present(repo["id"], ref, ""):
             return a.error.label(404, "errors.ref_not_found", ref=ref)
         return a.error.label(404, "errors.file_not_found", path=path)
 
@@ -1579,7 +1785,81 @@ def action_blob(a):
         "size": blob.get("size", 0),
         "binary": blob.get("binary", False),
         "content": content,
+        "raw": raw_served(),
     }}
+
+# raw_served() -> bool: Whether this server's core writes a file's bytes as
+# the repository holds them (mochi.git.blob.write), so the raw action and the
+# raw event can serve a file for download. A blob answer says so, and the page
+# downloads through them only then; otherwise it saves the text it was given.
+def raw_served():
+    return hasattr(mochi.git.blob, "write")
+
+# raw_name(path) -> string: The name a file downloads under: its own.
+def raw_name(path):
+    return safe_filename(path.split("/")[-1], "file")
+
+# The most bytes a subscribed copy relays of one file from its owner, as for
+# an archive: they come from another peer, which could otherwise stream
+# without end.
+raw_maximum = 1024 * 1024 * 1024
+
+# Action: Download one file, its bytes as the repository holds them, of any
+# size and encoding. The blob action's JSON carries text only, and only of a
+# file under a megabyte, and the page rebuilt the file from that text.
+def action_raw(a):
+    repo = get_repo(a)
+    if repo:
+        repo_id = repo["id"]
+        if not check_read_access(a, repo_id):
+            return a.error.label(403, "errors.access_denied")
+        is_remote = repo.get("owner", 1) == 0
+        server = repo.get("server", "")
+    else:
+        # A repository this database holds no row for is the owner's to
+        # answer, as for an archive; its event_raw checks access itself.
+        repo_id = proxy_entity(a)
+        if not repo_id:
+            return a.error.label(404, "errors.repository_not_found")
+        is_remote = True
+        server = ""
+
+    combined = a.input("rawpath", "")
+    if is_remote:
+        # The owner recombines a ref holding a slash, as for a blob.
+        parts = combined.split("/", 1) if combined else []
+        ref = parts[0] if parts and parts[0] else "HEAD"
+        path = parts[1] if len(parts) > 1 else ""
+    else:
+        ref, path = resolve_ref(repo_id, combined)
+    if not valid_ref(ref):
+        return a.error.label(400, "errors.invalid_ref")
+    if not path:
+        return a.error.label(400, "errors.path_is_required")
+
+    if is_remote:
+        peer = mochi.remote.peer(server) if server else None
+        s = mochi.remote.stream(repo_id, "repositories", "raw", {"ref": ref, "path": path}, peer)
+        if not s:
+            return a.error.label(503, "errors.remote_connect_failed")
+        head = s.read()
+        if type(head) != "dict":
+            return a.error.label(502, "errors.remote_request_failed")
+        if head.get("error"):
+            return remote_error(a, head, 404, path=path)
+        a.header("Content-Type", "application/octet-stream")
+        a.header("Content-Disposition", 'attachment; filename="%s"' % raw_name(path))
+        a.write.stream(s, maximum=raw_maximum)
+        return None
+
+    if not raw_served() or not mochi.git.blob.get(repo_id, ref, path):
+        return a.error.label(404, "errors.file_not_found", path=path)
+    # Never a type a browser would show in place: the bytes are whatever was
+    # pushed, served from this app's own origin.
+    a.header("Content-Type", "application/octet-stream")
+    a.header("Content-Disposition", 'attachment; filename="%s"' % raw_name(path))
+    mochi.git.blob.write(repo_id, ref, path)
+    return None
 
 # Action: Download repository archive (zip, tar.gz, tar.bz2)
 def action_archive(a):
@@ -1609,12 +1889,11 @@ def action_archive(a):
     if not valid_ref(ref):
         return a.error.label(400, "errors.invalid_ref")
 
-    # This action is public, and every request builds a whole archive. Throttle
-    # per repository - that is whose server does the work.
-    throttle = "archive/" + repo_id
-    if mochi.time.now() - mochi.broadcast.seen(throttle) < archive_age:
+    # This action is public, and every request builds a whole archive, so each
+    # caller waits archive_age between them. A request this server relays to
+    # the owner is metered there, by the identity it goes as.
+    if not is_remote and archive_throttled(repo_id, a.user.identity.id if a.user and a.user.identity else ""):
         return a.error.label(429, "errors.too_many_requests")
-    mochi.broadcast.touch(throttle)
 
     content_types = {
         "zip": "application/zip",
@@ -1787,13 +2066,63 @@ def service_list(s, params=None):
     # re-share with other apps.
     return mochi.db.rows("select id, name, description, default_branch from repositories where owner = 1")
 
+# A repository another app names may be hosted anywhere: a merge request in a
+# shared project names its creator's. This server holds the git data only of
+# a repository its caller owns here, so branches, diff, merge/check and merge
+# ask any other of its host over P2P, as the caller, and answer as the local
+# call does. The host's event handler checks the caller's own access, as it
+# does for a subscribed copy's reads. Where the host cannot be asked or
+# refuses, the answer is {"error": key, "code": status, "message": the key's
+# text in the caller's language}.
+
+# service_host(repo_id) -> (bool, peer): Whether the repository's git data is
+# the caller's own here, and else the peer to ask: the one a subscribed copy
+# was subscribed from, or None for core to find through the directory (a
+# repository on this server is routed here without it).
+def service_host(repo_id):
+    row = mochi.db.row("select owner, server from repositories where id=?", repo_id)
+    if row and row["owner"] == 1:
+        return (True, None)
+    server = row["server"] if row else ""
+    return (False, mochi.remote.peer(server) if server else None)
+
+# service_refusal(response) -> dict: A failed ask of a repository's host, as
+# the service answers it.
+def service_refusal(response):
+    key = response.get("error")
+    if type(key) != "string" or key not in REMOTE_ERRORS or response.get("transport"):
+        key = "errors.remote"
+    status = broadcast_integer(response.get("code"), 502)
+    if status < 400 or status > 599 or status == 401:
+        status = 502
+    return {"error": key, "code": status, "message": mochi.app.label(key)}
+
 def service_branches(s, params=None):
     """List branches for a repository, flagging the default one"""
     p = params or s
     repo_id = p.get("repo", "")
+    if not mochi.text.valid(repo_id, "entity"):
+        return None
+    local, peer = service_host(repo_id)
+    if not local:
+        # A list, as the local answer, or None where the host could not be
+        # asked: a caller from before this release reads None as no branches.
+        response = part_gather(repo_id, "branches", {"repository": repo_id}, peer, "branches")
+        listed = response.get("branches")
+        if response.get("error") or type(listed) not in ("list", "tuple"):
+            return None
+        default = response.get("default")
+        branches = []
+        for b in listed:
+            if type(b) == "dict" and type(b.get("name")) == "string":
+                b["default"] = b["name"] == default
+                branches.append(b)
+        return branches
     branches = mochi.git.branches(repo_id)
     if not branches:
         return branches
+    # A list, as the host's answer above is: core hands the app a tuple.
+    branches = list(branches)
     # A caller has no other way to learn the default: the stored column, which
     # is all the list service publishes, is set at creation and can name a
     # branch that never existed, so only the resolved value is worth handing
@@ -1837,14 +2166,35 @@ def service_diff(s, params=None):
     repo_id = p.get("repo", "")
     base = p.get("base", "")
     head = p.get("head", "")
+    mode = p.get("mode", "")
+    if not mochi.text.valid(repo_id, "entity"):
+        return None
+    local, peer = service_host(repo_id)
+    if not local:
+        return service_diff_remote(repo_id, base, head, mode, peer)
     # "diverged" compares from where head left base, so a merge request shows
     # only its own changes and not, reversed, what landed on base since. A
     # caller that names no mode gets the direct comparison it always had.
-    if p.get("mode", "") == "diverged":
+    if mode == "diverged":
         start = mochi.git.merge.base(repo_id, base, head)
         if start:
             base = start
     return mochi.git.diff(repo_id, base, head)
+
+# service_diff_remote(repo_id, base, head, mode, peer) -> string or dict: The
+# host's diff, as the local one: from where head left base when diverged, and
+# from base itself where the two share no history.
+def service_diff_remote(repo_id, base, head, mode, peer):
+    body = {"repository": repo_id, "base": base, "head": head, "mode": "diverged" if mode == "diverged" else "direct", "path": "", "commits": ""}
+    response = remote_request(repo_id, "diff", body, peer)
+    if response.get("error") == "errors.no_common_history":
+        body["mode"] = "direct"
+        response = remote_request(repo_id, "diff", body, peer)
+    if response.get("error"):
+        return service_refusal(response)
+    if type(response.get("diff")) != "string":
+        return service_refusal({})
+    return response["diff"]
 
 def service_can_merge(s, params=None):
     """Check if branches can be merged cleanly"""
@@ -1852,6 +2202,16 @@ def service_can_merge(s, params=None):
     repo_id = p.get("repo", "")
     source = p.get("source", "")
     target = p.get("target", "")
+    if not mochi.text.valid(repo_id, "entity"):
+        return None
+    local, peer = service_host(repo_id)
+    if not local:
+        response = remote_request(repo_id, "merge/check", {"source": source, "target": target}, peer)
+        # The core's own refusal of two branches with no history in common is
+        # an answer, as it is from the local call.
+        if response.get("error") and response.get("error") != "no common ancestor":
+            return service_refusal(response)
+        return response
     return mochi.git.merge.check(repo_id, source, target)
 
 # The merge author arrives as {"name", "email"}; a peer can send anything, so
@@ -1872,6 +2232,22 @@ def service_merge(s, params=None):
     message = p.get("message", "") or "Merge branch"
     author_name, author_email = merge_author(p.get("author"))
     method = p.get("method", "") or "merge"
+    if not mochi.text.valid(repo_id, "entity"):
+        return None
+    local, peer = service_host(repo_id)
+    if not local:
+        # The host's event_merge checks the caller's write and the branch's
+        # writers, as core does for the local call.
+        response = remote_request(repo_id, "merge", {
+            "source": source,
+            "target": target,
+            "message": message,
+            "method": method,
+            "author": {"name": author_name, "email": author_email},
+        }, peer)
+        if response.get("error"):
+            return service_refusal(response)
+        return response
     return mochi.git.merge.perform(repo_id, source, target, message, author_name, author_email, method)
 
 # Helper functions
@@ -1965,14 +2341,10 @@ def action_recommendations(a):
     if items == None:
         return {"data": {"repositories": []}}
 
+    # No server: the recommendations service lists repositories hosted
+    # anywhere, not on its own server, so subscribing finds each through its
+    # own directory entry.
     recommendations = []
-
-    # Get the server location from the recommendations entity so subscribers can reach the repositories
-    rec_dir = mochi.directory.get(recommendation_entity)
-    rec_server = ""
-    if rec_dir:
-        rec_server = rec_dir.get("location", "")
-
     for item in items:
         entity_id = item.get("entity", "")
         if entity_id and entity_id not in existing_ids:
@@ -1981,7 +2353,6 @@ def action_recommendations(a):
                 "name": item.get("name", ""),
                 "blurb": item.get("blurb", ""),
                 "fingerprint": mochi.entity.fingerprint(entity_id),
-                "server": rec_server,
             })
     return {"data": {"repositories": recommendations}}
 
@@ -1998,9 +2369,13 @@ def action_search(a):
 
     results = []
 
-    # Check if search contains /repositories/ - delegate to probe
+    # A pasted address is probed; probe answers the repository itself, and a
+    # search answers a list.
     if "/repositories/" in search:
-        return action_probe(a)
+        found = action_probe(a)
+        if type(found) == "dict" and type(found.get("data")) == "dict" and found["data"].get("id"):
+            return {"data": {"results": [found["data"]]}}
+        return found
 
     # Strip hyphens for fingerprint matching
     clean = search.replace("-", "")
@@ -2063,7 +2438,7 @@ def action_probe(a):
         link_repo = path.split("/")[0]
         if not link_peer or not mochi.text.valid(link_repo, "entity"):
             return a.error.label(400, "errors.invalid_url_format")
-        response = mochi.remote.request(link_repo, "repositories", "info", {"repository": link_repo}, link_peer)
+        response = remote_request(link_repo, "info", {"repository": link_repo}, link_peer)
         if response.get("error"):
             return remote_error(a, response, 404)
         return {"data": {
@@ -2133,12 +2508,22 @@ def action_probe(a):
     if not peer:
         return a.error.label(502, "errors.unable_to_connect_to_server")
 
-    response = mochi.remote.request(repo_id, "repositories", "info", {"repository": repo_id}, peer)
+    response = remote_request(repo_id, "info", {"repository": repo_id}, peer)
     if response.get("error"):
         return a.error.label(404, "errors.repository_not_found")
 
-    # Return repository info as a directory-like entry in results array format
-    return {"data": {"results": [{
+    # A fingerprint the directory did not know is the owner's to resolve: the
+    # id it answers with names the repository, provided its fingerprint is the
+    # one the link carried.
+    if not mochi.text.valid(repo_id, "entity"):
+        answered = response.get("id")
+        if not mochi.text.valid(answered or "", "entity") or mochi.entity.fingerprint(answered) != repo_id.replace("-", ""):
+            return a.error.label(404, "errors.repository_not_found")
+        repo_id = answered
+
+    # The repository itself, as a mochi:// link answers: both clients read it
+    # flat, and action_search wraps it in its results.
+    return {"data": {
         "id": repo_id,
         "name": remote_field("name", response.get("name"), ""),
         "description": remote_field("description", response.get("description"), ""),
@@ -2147,7 +2532,7 @@ def action_probe(a):
         "class": "repository",
         "server": server,
         "remote": True
-    }]}}
+    }}
 
 # Action: Subscribe to a remote repository
 # Produce a mochi://<server-peer>/<repository> share link for a repository
@@ -2204,7 +2589,7 @@ def action_subscribe(a):
     if peer or server:
         if not peer:
             peer = mochi.remote.peer(server)
-        response = mochi.remote.request(repo_id, "repositories", "info", {"repository": repo_id}, peer)
+        response = remote_request(repo_id, "info", {"repository": repo_id}, peer)
         if response.get("error"):
             return a.error.label(502, "errors.remote_request_failed")
         # First contact, so there is no cached value to fall back to - a field
@@ -2305,6 +2690,9 @@ def event_info(e):
         "description": repo["description"],
         "default_branch": repo_branch_default(repo),
         "fingerprint": mochi.entity.fingerprint(repo_id),
+        # Whether it clones without a token: a reader's clone dialog offers
+        # the plain address only then.
+        "allow_read": repository_shared(repo["id"]),
     })
 
 # Handle incoming subscription
@@ -2363,7 +2751,7 @@ def event_unsubscribe(e):
 # Tell a repository owner to drop this subscriber: subscribe writes the local
 # owner=0 row before notifying the owner, so a missing row in a broadcast
 # handler is a stale roster entry. Headers invert: from=repo, to=subscriber.
-# Answer an update or activity broadcast for a repository we do not hold as a
+# Answer an update broadcast for a repository we do not hold as a
 # subscription by asking the sender to stop. Nothing here proves we ever
 # subscribed, and it cannot: after a local unsubscribe the row is gone, which
 # is exactly the case this exists for. So the row cannot be the gate, and
@@ -2438,27 +2826,6 @@ def event_update(e):
         params.append(repo_id)
         mochi.db.execute("update repositories set " + ", ".join(updates) + " where id = ?", *params)
         notify_websocket(repo_id)
-
-# Handle activity notification from remote (push, branch, tag)
-def event_activity(e):
-    repo_id = e.header("from")
-
-    # Only update if we have this as a subscribed repository
-    repo = mochi.db.row("select * from repositories where id = ? and owner = 0", repo_id)
-    if not repo:
-        unsubscribe_stale(e)
-        return
-
-    # Heard from the owner - refresh the idle-resync timer.
-    mochi.broadcast.touch(repo_id)
-
-    # Update timestamp
-    mochi.db.execute("update repositories set updated = ? where id = ?", mochi.time.now(), repo_id)
-
-    # New push/branch/tag activity on the owner — the commit, branch, tag and
-    # tree views are fetched on demand, so refresh them by invalidating the
-    # subscriber's open UI.
-    notify_websocket(repo_id)
 
 # Handle notification that a repository has been deleted by its owner
 def event_deleted(e):
@@ -2557,7 +2924,7 @@ def event_tags(e):
             e.stream.write({"error": "errors.invalid_data", "code": 400})
             return
         after = part["after"][0] if part["after"] else ""
-        tags = mochi.git.tags(repo_id, after=after, limit=PART_ROWS + 1) or []
+        tags = mochi.git.tags(repo_id, after=after, limit=development("parts/rows", PART_ROWS) + 1) or []
         tags, next = part_slice(tags, "tags", part)
         reply = {"tags": tags, "part": part}
         if next:
@@ -2648,18 +3015,25 @@ def event_tree(e):
     if not valid_ref(ref):
         e.stream.write({"error": "errors.invalid_ref", "code": 400})
         return
+    # The page the reader asked for. A requester from before pages sends
+    # neither, and gets the first page.
+    window = tree_window(event_text(e, "after"), event_text(e, "limit"))
+    if not window:
+        e.stream.write({"error": "errors.invalid_data", "code": 400})
+        return
+    after, limit = window
 
-    entries = mochi.git.tree(repo_id, ref, path)
-    if entries == None:
+    tree = tree_page(repo_id, ref, path, after, limit)
+    if tree == None:
         # An empty repository has nothing to list; anything else is a ref or
         # path that does not exist, and the subscriber shows that rather than
         # an empty listing.
         if repository_empty(repo_id):
-            e.stream.write({"ref": ref, "path": path, "entries": []})
+            e.stream.write({"ref": ref, "path": path, "entries": [], "more": False})
             return
         e.stream.write({"error": "errors.ref_not_found_remote", "code": 404})
         return
-    e.stream.write({"ref": ref, "path": path, "entries": entries})
+    e.stream.write({"ref": ref, "path": path, "entries": tree["entries"] or [], "more": tree["more"]})
 
 # Handle P2P request for repository blob
 def event_blob(e):
@@ -2708,7 +3082,47 @@ def event_blob(e):
         "size": blob.get("size", 0),
         "binary": blob.get("binary", False),
         "content": content,
+        "raw": raw_served(),
     })
+
+# Handle P2P request for one file's bytes: a header message naming the file,
+# then the bytes as the repository holds them, as event_archive sends.
+def event_raw(e):
+    repo_id = e.header("to")
+    requester = e.header("from")
+
+    repo = mochi.db.row("select * from repositories where id = ? and owner = 1", repo_id)
+    if not repo:
+        e.stream.write({"error": "errors.repository_not_found", "code": 404})
+        return
+
+    if not allowed(requester, repo_id, "read"):
+        e.stream.write({"error": "errors.access_denied", "code": 403})
+        return
+
+    ref = event_text(e, "ref")
+    if not ref:
+        ref = repo_branch_default(repo)
+    path = event_text(e, "path")
+    # Same slash-containing-ref recombination as event_tree.
+    combined = ref + "/" + path if path else ref
+    ref, path = resolve_ref(repo_id, combined)
+    if not valid_ref(ref):
+        e.stream.write({"error": "errors.invalid_ref", "code": 400})
+        return
+    if not path:
+        e.stream.write({"error": "errors.path_is_required", "code": 400})
+        return
+
+    # A core that cannot write a file's bytes said so in its blob answers, so
+    # no page asks; one that asks anyway is told the file is not there.
+    blob = mochi.git.blob.get(repo_id, ref, path) if raw_served() else None
+    if not blob:
+        e.stream.write({"error": "errors.file_not_found", "code": 404})
+        return
+
+    e.stream.write({"name": raw_name(path), "size": blob.get("size", 0)})
+    mochi.git.blob.write(repo_id, ref, path, e.stream)
 
 # Handle P2P request for a single commit
 def event_commit(e):
@@ -2836,12 +3250,11 @@ def event_archive(e):
         return
 
     # The gate action_archive applies to a local download: a subscriber's
-    # request builds the archive here, so it is metered here too.
-    throttle = "archive/" + repo_id
-    if mochi.time.now() - mochi.broadcast.seen(throttle) < archive_age:
+    # request builds the archive here, so it is metered here too, by the
+    # identity it came as.
+    if archive_throttled(repo_id, requester or ""):
         e.stream.write({"error": "errors.too_many_requests", "code": 429})
         return
-    mochi.broadcast.touch(throttle)
 
     commits = mochi.git.commit.list(repo_id, ref, 1, 0)
     if not commits:
@@ -2912,6 +3325,38 @@ def event_merge(e):
         return
     e.stream.write(result)
 
+# Whether two branches merge cleanly, asked over P2P by the repositories
+# service of a caller whose server does not hold the repository: the answer
+# mochi.git.merge.check gives here, read access required.
+def event_merge_check(e):
+    repo_id = e.header("to")
+    requester = e.header("from")
+
+    repo = mochi.db.row("select id from repositories where id=? and owner=1", repo_id)
+    if not repo:
+        e.stream.write({"error": "errors.repository_not_found", "code": 404})
+        return
+
+    if not allowed(requester, repo_id, "read"):
+        e.stream.write({"error": "errors.access_denied", "code": 403})
+        return
+
+    source = event_text(e, "source")
+    target = event_text(e, "target")
+    if not source or not target:
+        e.stream.write({"error": "errors.repository_source_and_target_required", "code": 400})
+        return
+    if not valid_ref(source) or not valid_ref(target):
+        e.stream.write({"error": "errors.invalid_ref", "code": 400})
+        return
+    # Core aborts the check on a branch it cannot resolve, which would leave
+    # the requester with no answer at all.
+    if not commit_sha(repo_id, source) or not commit_sha(repo_id, target):
+        e.stream.write({"error": "errors.ref_not_found_remote", "code": 404})
+        return
+
+    e.stream.write(mochi.git.merge.check(repo_id, source, target))
+
 # BROADCAST FUNCTIONS (for sending updates to subscribers)
 
 # error_message_timeout: a fan-out to this subscriber aged out undelivered. Drop
@@ -2969,14 +3414,14 @@ def error_broadcast_gap(e):
         return
     server = row["server"] or ""
     peer = mochi.remote.peer(server) if server else None
-    response = mochi.remote.request(e.entity, "repositories", "info", {"repository": e.entity}, peer)
-    if not response or response.get("error"):
+    response = remote_request(e.entity, "info", {"repository": e.entity}, peer)
+    if response.get("error"):
         return
     mochi.db.execute("update repositories set name=?, path=?, description=?, default_branch=?, updated=? where id=?",
         remote_field("name", response.get("name"), row["name"]),
         remote_field("path", response.get("path"), row.get("path", "")),
         remote_field("description", response.get("description"), row["description"]),
         remote_field("default_branch", response.get("default_branch"), row["default_branch"]),
-        response.get("updated", mochi.time.now()), e.entity)
+        broadcast_integer(response.get("updated"), 0) or mochi.time.now(), e.entity)
     mochi.broadcast.touch(e.entity)
     notify_websocket(e.entity)

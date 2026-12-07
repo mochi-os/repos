@@ -63,6 +63,9 @@ const endpoints = {
           : `tree/${encodeRef(ref)}`, // path-ok: encodeRef encodes each segment
     blob: (ref: string, file: string) =>
       `blob/${encodeRef(ref)}/${encodeRef(file)}`, // path-ok: encodeRef encodes each segment
+    // The file's bytes as the repository holds them, for download.
+    raw: (ref: string, file: string) =>
+      `raw/${encodeRef(ref)}/${encodeRef(file)}`, // path-ok: encodeRef encodes each segment
     diff: 'diff',
     history: (ref: string, file: string) =>
       `history/${encodeRef(ref)}/${encodeRef(file)}`, // path-ok: encodeRef encodes each segment

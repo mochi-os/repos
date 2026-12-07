@@ -16,10 +16,13 @@ import {
   TooltipContent,
   useFormat,
   toast,
+  shellDownload,
   shellSaveBlob,
   shellClipboardWrite,
 } from '@mochi/web'
 import { File, Copy, Check, Download, FileCode, History } from 'lucide-react'
+import endpoints from '@/api/endpoints'
+import { actionAddress } from '@/api/request'
 import { useBlob, useBranches } from '@/hooks/use-repository'
 import { PathBreadcrumb } from '@/components/path-breadcrumb'
 import { RefSelector } from '@/components/ref-selector'
@@ -81,8 +84,22 @@ export function BlobViewer({
     }
   }
 
+  // The file's bytes as the repository holds them, of any size or encoding,
+  // where the server can serve them (data.raw): followed as a link, never
+  // rebuilt in a blob. A server that cannot has only the text it sent, which
+  // is all a file under a megabyte that is not binary has.
+  const downloadable = data?.raw === true || data?.content != null
   const handleDownload = () => {
-    if (data?.content) {
+    if (data?.raw) {
+      void shellDownload(
+        actionAddress(endpoints.repo.raw(gitRef, path)),
+        fileName
+      ).then((ok) => {
+        if (!ok) toast.error(t`Failed to download`)
+      })
+      return
+    }
+    if (data?.content != null) {
       const blob = new Blob([data.content], { type: 'text/plain' })
       // A bare anchor-click save silently no-ops in the shell's sandboxed
       // iframe; shellSaveBlob hands the blob to the parent shell to save.
@@ -191,7 +208,7 @@ export function BlobViewer({
                 <TooltipContent>{t`Copy file contents`}</TooltipContent>
               </Tooltip>
             )}
-            {data.content != null && (
+            {downloadable && (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button

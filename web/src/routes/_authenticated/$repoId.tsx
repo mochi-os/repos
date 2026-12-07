@@ -2,17 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useEffect } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { t } from '@lingui/core/macro'
-import {
-  Header,
-  Main,
-  usePageTitle,
-  useAuthStore,
-  GeneralError,
-} from '@mochi/web'
-import { FolderGit2 } from 'lucide-react'
+import { GeneralError } from '@mochi/web'
 import { reposRequest, repoBasePath } from '@/api/request'
 import type { InfoResponse } from '@/api/types'
 import {
@@ -25,13 +17,8 @@ import {
   repoKeys,
   startRequest,
 } from '@/hooks/use-repository'
-import { setLastRepo } from '@/hooks/use-repos-storage'
-import { useRepositoryWebsocket } from '@/hooks/use-repository-websocket'
-import { RepositoryActions } from '@/features/repository/repository-actions'
-import {
-  RepositoryTabs,
-  type RepositoryTabId,
-} from '@/features/repository/repository-tabs'
+import { RepositoryHome } from '@/features/repository/pages'
+import type { RepositoryTabId } from '@/features/repository/repository-tabs'
 
 const validTabs: RepositoryTabId[] = [
   'files',
@@ -91,70 +78,16 @@ export const Route = createFileRoute('/_authenticated/$repoId')({
 })
 
 function RepositoryPage() {
-  const data = Route.useLoaderData()
   const { tab } = Route.useSearch()
   const navigate = Route.useNavigate()
-
-  const setActiveTab = (newTab: RepositoryTabId) => {
-    void navigate({ search: { tab: newTab }, replace: true })
-  }
-
-  const name = data.name || t`Repository`
-
-  usePageTitle(name)
-
-  // Refresh a subscribed repository the moment the owner's metadata edit or
-  // push activity lands locally, instead of waiting for a manual reload.
-  // notify_websocket writes to the fingerprint, and data.repoId is only the URL
-  // segment - which is the entity id whenever the user arrived from search or
-  // from find, exactly the case this exists for. Use the resolved fingerprint.
-  const fingerprint = data.fingerprint || data.repoId
-  useRepositoryWebsocket(fingerprint)
-
-  // Store last visited repository for restoration on next entry (authenticated users only)
-  const isLoggedIn = useAuthStore((s) => s.isAuthenticated)
-  useEffect(() => {
-    if (isLoggedIn) setLastRepo(data.repoId)
-  }, [isLoggedIn, data.repoId])
-
   return (
-    <>
-      <Header className='border-b-0'>
-        <div className='flex w-full items-center justify-between gap-2'>
-          <div className='flex min-w-0 items-center gap-2'>
-            <FolderGit2 className='h-5 w-5 shrink-0' />
-            <h1 className='truncate text-lg font-semibold'>{name}</h1>
-          </div>
-          <RepositoryActions
-            fingerprint={fingerprint}
-            name={name}
-            path={data.path || ''}
-            downloadRef={data.default_branch || 'HEAD'}
-            isOwner={data.isAdmin}
-            allowRead={data.allow_read}
-            subscription={
-              data.remote ? { repoId: data.id || data.repoId, name } : undefined
-            }
-          />
-        </div>
-      </Header>
-      <Main spacingY='xs'>
-        <RepositoryTabs
-          key={data.repoId}
-          repoId={data.id || data.repoId}
-          fingerprint={fingerprint}
-          name={name}
-          path={data.path || ''}
-          defaultBranch={data.default_branch || 'main'}
-          description={data.description}
-          allowRead={data.allow_read}
-          privacy={data.privacy}
-          writers={data.writers}
-          isOwner={data.isAdmin}
-          activeTab={tab ?? 'files'}
-          onTabChange={setActiveTab}
-        />
-      </Main>
-    </>
+    <RepositoryHome
+      data={Route.useLoaderData()}
+      tab={tab}
+      onTabChange={(next) =>
+        void navigate({ search: { tab: next }, replace: true })
+      }
+      remember
+    />
   )
 }
