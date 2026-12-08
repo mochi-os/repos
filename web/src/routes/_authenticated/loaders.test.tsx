@@ -7,24 +7,30 @@
 // the sidebar's hook share its options, so the list arrives once. Each case
 // holds every answer back, so a request seen at all was sent before any answer
 // arrived; then it lets them through, mounts the sidebar's hook, and counts
-// again.
+// again. Each request's base is recorded too: the list page's own request
+// would go to the base its info request names, so the one it joins must too.
+// The page is the app's own, as core names it, so the app's base and the
+// page's action base differ.
 import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { infoRequest } from '@/api/request'
 import { useRepoInfo } from '@/hooks/use-repository'
 import { Route as index } from './index'
 import { Route as layout } from './route'
 
 const state = vi.hoisted(() => ({
   asked: [] as string[],
+  bases: [] as (string | undefined)[],
   held: [] as (() => void)[],
   holding: true,
 }))
 
 // Records a request and holds its answer until release().
-function ask(name: string, answer: unknown) {
+function ask(name: string, base: string | undefined, answer: unknown) {
   state.asked.push(name)
+  state.bases.push(base)
   return new Promise((resolve) => {
     if (state.holding) state.held.push(() => resolve(answer))
     else resolve(answer)
@@ -34,7 +40,8 @@ function ask(name: string, answer: unknown) {
 vi.mock('@/api/request', async (original) => ({
   ...(await original<typeof import('@/api/request')>()),
   reposRequest: {
-    get: (url: string) => ask(url, { entity: false, repositories: [] }),
+    get: (url: string, config?: { baseURL?: string }) =>
+      ask(url, config?.baseURL, { entity: false, repositories: [] }),
     post: vi.fn(),
     download: vi.fn(),
   },
@@ -42,8 +49,17 @@ vi.mock('@/api/request', async (original) => ({
 
 beforeEach(() => {
   state.asked = []
+  state.bases = []
   state.held = []
   state.holding = true
+  const meta = document.createElement('meta')
+  meta.name = 'mochi:app'
+  meta.content = 'repositories'
+  document.head.append(meta)
+})
+
+afterEach(() => {
+  document.head.querySelector('meta[name="mochi:app"]')?.remove()
 })
 
 // As the app's own client: nothing is fresh unless its query says so.
@@ -104,6 +120,7 @@ describe('repositories route loaders', () => {
     load(layout, queryClient)
     const page = load(index, queryClient)
     expect(state.asked).toEqual(['-/info'])
+    expect(state.bases).toEqual([infoRequest().baseURL])
 
     release()
     await page
