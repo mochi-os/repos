@@ -13,7 +13,9 @@ const hooks = vi.hoisted(() => ({ useCommits: vi.fn() }))
 
 vi.mock('@/hooks/use-repository', () => hooks)
 vi.mock('@/components/download-dropdown', () => ({
-  DownloadDropdown: () => null,
+  DownloadDropdown: ({ gitRef }: { gitRef: string }) => (
+    <span data-testid={`download-${gitRef}`} />
+  ),
 }))
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
@@ -100,5 +102,33 @@ describe('commit pagination errors', () => {
     expect(
       hooks.useCommits.mock.results[0].value.refetch
     ).toHaveBeenCalledTimes(1)
+  })
+})
+
+// The tab draws its rows with CommitRows, as the file history and the compare
+// page do, with each row's own download at its end.
+describe('commit rows', () => {
+  it('ends each row with a download of that commit', () => {
+    hooks.useCommits.mockReturnValue({
+      data: {
+        pages: [
+          [
+            { sha: 'first-sha', message: 'First', author: 'Ada', date: 1 },
+            { sha: 'second-sha', message: 'Second', author: 'Ada', date: 2 },
+          ],
+        ],
+      },
+      isLoading: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      hasNextPage: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+    })
+
+    show()
+    expect(screen.getByTestId('download-first-sha')).toBeTruthy()
+    expect(screen.getByTestId('download-second-sha')).toBeTruthy()
+    expect(screen.getAllByRole('checkbox')).toHaveLength(2)
   })
 })

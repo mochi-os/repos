@@ -43,6 +43,7 @@ msgstr "(sinä)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[ei asetettu]"
@@ -67,7 +68,7 @@ msgstr "{0, plural, one {# rivi} other {# riviä}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# tulos} other {# tulosta}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -127,10 +128,6 @@ msgstr "{count, plural, one {#vk} other {#vk}}"
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from}–{to}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel}: nimi"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -321,10 +318,6 @@ msgstr "Kaikki tietovarastot"
 msgid "Allow anyone to read repository"
 msgstr "Salli kenen tahansa lukea tietovarastoa"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Salli kaikkien etsiä {entityLabel}"
-
 #: src/features/repository/create-repository-dialog.tsx
 #: src/features/repository/repository-tabs.tsx
 msgid "Allow anyone to search for repository"
@@ -333,6 +326,11 @@ msgstr "Salli kenen tahansa etsiä tietovarastoa"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Salli järjestäminen"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Meripihka"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -440,10 +438,6 @@ msgstr "Käyttäjän {name} avatar"
 msgid "Back"
 msgstr "Takaisin"
 
-#: src/routes/_authenticated/commit/$sha.tsx
-msgid "Back to commits"
-msgstr "Takaisin commiteihin"
-
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Back to home"
@@ -471,10 +465,18 @@ msgstr "Binääritiedosto ({0})"
 msgid "Binary file not shown"
 msgstr "Binääritiedostoa ei näytetä"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Musta"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Estä {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Estä jäsen"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -491,6 +493,11 @@ msgstr "Estetty siirtyminen epäluotettavaan linkkiin"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Estää"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Sininen"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
@@ -657,9 +664,15 @@ msgstr "Valitse kieli"
 msgid "Choose what to compare"
 msgstr "Valitse vertailtavat"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Luokka"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -668,10 +681,6 @@ msgstr "Valitse vertailtavat"
 #: src/features/repository/commit-picker.tsx
 msgid "Clear"
 msgstr "Tyhjennä"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Tyhjennä kaikki"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -685,6 +694,10 @@ msgstr "Kloonaa"
 msgid "Clone repository"
 msgstr "Kloonaa repository"
 
+#: src/components/clone-dialog.tsx
+msgid "Clone with a token"
+msgstr "Kloonaa tunnuksella"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -696,13 +709,9 @@ msgstr "Sulje"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Sulje navigointi"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Sulje paneeli"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -762,14 +771,9 @@ msgstr "Kommentit"
 msgid "Comments ({0})"
 msgstr "Kommentit ({0})"
 
-#: src/routes/_authenticated/commit/$sha.tsx
-msgid "Commit"
-msgstr "Commit"
-
 #. placeholder {0}: sha.substring(0, 7)
 #. placeholder {1}: data.name
-#: src/routes/_authenticated/$repoId_.commit.$sha.tsx
-#: src/routes/_authenticated/commit/$sha.tsx
+#: src/features/repository/pages.tsx
 msgid "Commit {0} - {1}"
 msgstr "Commit {0} - {1}"
 
@@ -793,8 +797,7 @@ msgid "Compare"
 msgstr "Vertaa"
 
 #. placeholder {0}: data.name
-#: src/routes/_authenticated/$repoId_.compare.$.tsx
-#: src/routes/_authenticated/compare/$.tsx
+#: src/features/repository/pages.tsx
 msgid "Compare - {0}"
 msgstr "Vertailu - {0}"
 
@@ -851,10 +854,6 @@ msgstr "Sisältöä ei muokattu"
 #: src/features/repository/repository-diff.tsx
 msgid "Context"
 msgstr "Konteksti"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Asiayhteyteen liittyvät tiedot ja yksityiskohdat."
 
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
@@ -939,10 +938,6 @@ msgstr "Vahvistaminen tällä tilillä ei onnistunut. Yritä uudelleen."
 msgid "Create"
 msgstr "Luo"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Luo {entityLabel}"
-
 #: src/components/clone-dialog.tsx
 msgid "Create a new authentication token."
 msgstr "Luo uusi todennustunnus."
@@ -998,14 +993,15 @@ msgstr "Luodaan tietovarastoa..."
 msgid "Creating token..."
 msgstr "Luodaan tunnusta..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Nykyinen sijainti"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Mukautettu"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Syaani"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1164,10 +1160,6 @@ msgstr "Laskeva"
 msgid "Description"
 msgstr "Kuvaus"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Tietopaneeli"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1235,6 +1227,10 @@ msgstr "Lataus epäonnistui"
 #: src/features/repository/blob-viewer.tsx
 msgid "Download file"
 msgstr "Lataa tiedosto"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Duplikoinut"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1370,7 +1366,12 @@ msgstr "Kopiointi epäonnistui"
 msgid "Failed to create branch"
 msgstr "Haaran luominen epäonnistui"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Kohteen luominen epäonnistui"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Linkin luominen epäonnistui"
@@ -1412,6 +1413,7 @@ msgid "Failed to delete token"
 msgstr "Tunnisteen poistaminen epäonnistui"
 
 #: src/features/repository/blob-viewer.tsx
+#: src/features/repository/blob-viewer.tsx
 msgid "Failed to download"
 msgstr "Lataaminen epäonnistui"
 
@@ -1447,6 +1449,7 @@ msgstr "Haarojen lataus epäonnistui"
 msgid "Failed to load commit"
 msgstr "Sitoumuksen lataus epäonnistui"
 
+#: src/features/repository/file-browser.tsx
 #: src/features/repository/file-browser.tsx
 msgid "Failed to load files"
 msgstr "Tiedostojen lataus epäonnistui"
@@ -1517,6 +1520,7 @@ msgstr "Kehotteen tallennus epäonnistui"
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
+#: src/features/repository/repository-tabs.tsx
 msgid "Failed to save setting"
 msgstr "Asetuksen tallennus epäonnistui"
 
@@ -1572,10 +1576,8 @@ msgstr "Liitteen lähetys epäonnistui"
 msgid "feature/my-feature"
 msgstr "feature/my-feature"
 
-#: src/routes/_authenticated/$repoId_.blob.$ref.$.tsx
-#: src/routes/_authenticated/$repoId_.history.$ref.$.tsx
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
 msgid "file"
 msgstr "tiedosto"
 
@@ -1586,9 +1588,8 @@ msgstr "Tiedoston vaihtoehdot"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
+#: src/features/repository/pages.tsx
 #: src/features/repository/tabs.tsx
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
 msgid "Files"
 msgstr "Tiedostot"
 
@@ -1643,6 +1644,11 @@ msgstr "Lähettäjä: {0}"
 msgid "Go back"
 msgstr "Takaisin"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Vihreä"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "Ryhmä"
@@ -1656,6 +1662,10 @@ msgstr "Ryhmittele"
 msgid "Group: {0}"
 msgstr "Ryhmä: {0}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Heksakoodi"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 #: src/features/repository/blob-viewer.tsx
 #: src/features/repository/blob-viewer.tsx
@@ -1664,8 +1674,7 @@ msgid "History"
 msgstr "Historia"
 
 #. placeholder {0}: data.name
-#: src/routes/_authenticated/$repoId_.history.$ref.$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
+#: src/features/repository/pages.tsx
 msgid "History of {fileName} - {0}"
 msgstr "Tiedoston {fileName} historia - {0}"
 
@@ -1681,6 +1690,8 @@ msgid "Hot"
 msgstr "Kuuma"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "Tunnus"
 
@@ -1755,6 +1766,10 @@ msgstr "Viimeksi käytetty {0}"
 msgid "Layout"
 msgstr "Asettelu"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Vain kirjaimia, numeroita, yhdysviivoja ja alaviivoja"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Vain kirjaimet, numerot, välilyönnit, yhdysmerkit ja kauttaviivat"
@@ -1764,6 +1779,8 @@ msgid "Light"
 msgstr "Vaalea"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Linkit"
@@ -1777,6 +1794,7 @@ msgid "Load diff"
 msgstr "Lataa muutokset"
 
 #: ../../../lib/web/src/components/ui/load-more.tsx
+#: src/features/repository/file-browser.tsx
 #: src/features/repository/file-history.tsx
 msgid "Load more"
 msgstr "Lataa lisää"
@@ -1854,6 +1872,7 @@ msgid "Members"
 msgstr "Jäsenet"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Valikko"
 
@@ -1889,6 +1908,8 @@ msgstr "Maanantai"
 msgid "Month"
 msgstr "Kuukausi"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "More actions"
 msgstr "Lisää toimintoja"
@@ -1896,6 +1917,11 @@ msgstr "Lisää toimintoja"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Lisää vaihtoehtoja"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Siirrä kohteeseen"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -1913,6 +1939,7 @@ msgstr "Siirretään päivälle {0}"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/repository/create-repository-dialog.tsx
 msgid "Name"
 msgstr "Nimi"
@@ -2064,10 +2091,6 @@ msgstr "Repositorioita ei löytynyt"
 msgid "No results found"
 msgstr "Tuloksia ei löytynyt"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Tuloksia ei löytynyt."
-
 #: src/features/repository/tags-list.tsx
 msgid "No tags yet"
 msgstr "Ei vielä tunnisteita"
@@ -2100,6 +2123,7 @@ msgstr "Ei näkymiä"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2162,9 +2186,9 @@ msgstr "Numero"
 msgid "Older history was not searched"
 msgstr "Vanhempaa historiaa ei haettu"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Päällä"
+#: src/features/repository/repository-tabs.tsx
+msgid "Only the creator of a branch or tag may write to it"
+msgstr "Vain haaran tai tunnisteen luoja voi kirjoittaa siihen"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -2178,7 +2202,6 @@ msgstr "Avaa toiminnot"
 msgid "Open menu"
 msgstr "Avaa valikko"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Avaa navigointi"
@@ -2209,6 +2232,11 @@ msgstr "Vaihtoehdon nimi"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Vaihtoehdot"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Oranssi"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2285,6 +2313,11 @@ msgstr "Poista tämä repositorio ja kaikki sen tiedot pysyvästi"
 msgid "Pick {0} to compare"
 msgstr "Valitse {0} vertailuun"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Vaaleanpunainen"
+
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
 #: ../../../lib/web/src/features/errors/route-error.tsx
@@ -2339,6 +2372,10 @@ msgid "Processing…"
 msgstr "Käsitellään…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Kehote palautettu oletukseksi"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Kehote tallennettu"
 
@@ -2390,6 +2427,11 @@ msgstr "Tallennus epäonnistui. Yritä uudelleen."
 msgid "Recording produced no audio"
 msgstr "Tallenne ei sisältänyt ääntä"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Punainen"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Uudelleenohjataan kirjautumiseen."
@@ -2427,19 +2469,13 @@ msgstr "Muistutus"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "Poista"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Poista suodatin {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2474,6 +2510,10 @@ msgstr "Poista kohde"
 msgid "Remove link"
 msgstr "Poista linkki"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Poista jäsen"
+
 #: src/features/repository/repository-tabs.tsx
 msgid "Removing access..."
 msgstr "Poistetaan käyttöoikeutta..."
@@ -2502,10 +2542,11 @@ msgstr "Toistuu"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Vastaa"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Vastaa käyttäjälle {0}"
@@ -2516,24 +2557,13 @@ msgstr "Vastaa käyttäjälle {0}"
 msgid "Repositories"
 msgstr "Tietovarastot"
 
-#: src/routes/_authenticated/$repoId_.blob.$ref.$.tsx
-#: src/routes/_authenticated/$repoId_.blob.$ref.$.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
 #: src/routes/_authenticated/$repoId_.branches.tsx
-#: src/routes/_authenticated/$repoId_.commit.$sha.tsx
 #: src/routes/_authenticated/$repoId_.commits.tsx
-#: src/routes/_authenticated/$repoId_.compare.$.tsx
-#: src/routes/_authenticated/$repoId_.history.$ref.$.tsx
 #: src/routes/_authenticated/$repoId_.tags.tsx
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
-#: src/routes/_authenticated/$repoId.tsx
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/compare/$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
-#: src/routes/_authenticated/index.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
 msgid "Repository"
 msgstr "Tietovarasto"
 
@@ -2545,7 +2575,6 @@ msgstr "Repositorio luotu"
 msgid "Repository deleted"
 msgstr "Repositorio poistettu"
 
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
 #: src/routes/_authenticated/$repoId.tsx
 msgid "Repository ID is required"
 msgstr "Säilön tunnus vaaditaan"
@@ -2553,10 +2582,6 @@ msgstr "Säilön tunnus vaaditaan"
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository name is required"
 msgstr "Repositorion nimi vaaditaan"
-
-#: src/routes/_authenticated/commit/$sha.tsx
-msgid "Repository not found"
-msgstr "Repositoriota ei löytynyt"
 
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository renamed"
@@ -2612,12 +2637,9 @@ msgid "RSS access revoked"
 msgstr "RSS-käyttöoikeus mitätöity"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS-syöte"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS-URL kopioitu leikepöydälle"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2647,18 +2669,17 @@ msgstr "Tallenna tämä tunniste turvallisesti. Et voi enää nähdä sitä."
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
+#: src/features/repository/repository-tabs.tsx
 msgid "Saving settings..."
 msgstr "Tallennetaan asetuksia..."
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "Haku"
 
@@ -2800,6 +2821,7 @@ msgstr "Asetukset"
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
+#: src/features/repository/repository-tabs.tsx
 msgid "Settings saved"
 msgstr "Asetukset tallennettu"
 
@@ -2863,6 +2885,11 @@ msgstr "Erkanemisesta lähtien"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Vain yksi tekstirivi"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Liuskeenharmaa"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2976,6 +3003,11 @@ msgctxt "git tags"
 msgid "Tags"
 msgstr "Tagit"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Sinivihreä"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3044,11 +3076,7 @@ msgstr "Tätä tiedostoa ei voi verrata näillä vaihtoehdoilla."
 msgid "This file is too large to display ({0})"
 msgstr "Tämä tiedosto on liian suuri näytettäväksi ({0})"
 
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/commit/$sha.tsx
-#: src/routes/_authenticated/compare/$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
+#: src/features/repository/pages.tsx
 msgid "This page requires a repository context."
 msgstr "Tämä sivu vaatii arkistokontekstin."
 
@@ -3082,13 +3110,6 @@ msgstr "Määränpää"
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
 msgstr "Näytä tai piilota osio"
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Vaihda sivupalkkia"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
@@ -3144,10 +3165,6 @@ msgstr "Tiistai"
 msgid "Type"
 msgstr "Tyyppi"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Kirjoita komento tai hae"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "Kirjoita viesti"
@@ -3187,9 +3204,10 @@ msgstr "Yhdysvallat"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3308,6 +3326,11 @@ msgstr "Näkymän hallinta"
 msgid "View file"
 msgstr "Näytä tiedosto"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Violetti"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Äänitallennusta ei tueta tässä selaimessa"
@@ -3318,7 +3341,6 @@ msgid "Watch"
 msgstr "Seuraa"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Seurattu"
 
@@ -3334,6 +3356,11 @@ msgstr "Lähetimme vahvistuskoodin osoitteeseen <0>{0}</0>. Syötä koodi alle v
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"
 msgstr "Keskiviikko"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Valkoinen"
 
 #: src/features/repository/repository-diff.tsx
 msgid "Whole files"

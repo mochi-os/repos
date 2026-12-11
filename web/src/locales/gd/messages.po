@@ -43,6 +43,7 @@ msgstr "(thusa)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[gun shuidheachadh]"
@@ -67,7 +68,7 @@ msgstr "{0, plural, one {# loidhne} two {# loidhne} few {# loidhnichean} other {
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# toradh} two {# thoradh} few {# toraidhean} other {# toradh}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -127,10 +128,6 @@ msgstr "{count, plural, one {#sea} other {#sea}}"
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} gu {to}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Ainm {entityLabel}"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -321,10 +318,6 @@ msgstr "Na tasgadain uile"
 msgid "Allow anyone to read repository"
 msgstr "Ceadaich do dhuine sam bith an tasgadan a leughadh"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Ceadaich do dhuine sam bith {entityLabel} a lorg"
-
 #: src/features/repository/create-repository-dialog.tsx
 #: src/features/repository/repository-tabs.tsx
 msgid "Allow anyone to search for repository"
@@ -333,6 +326,11 @@ msgstr "Ceadaich do dhuine sam bith tasgadan a lorg"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Ceadaich seòrsachadh a rèir"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Òmar"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -440,10 +438,6 @@ msgstr "Avatar airson {name}"
 msgid "Back"
 msgstr "Air ais"
 
-#: src/routes/_authenticated/commit/$sha.tsx
-msgid "Back to commits"
-msgstr "Air ais gu commits"
-
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Back to home"
@@ -471,10 +465,18 @@ msgstr "Faidhle binary ({0})"
 msgid "Binary file not shown"
 msgstr "Cha dèid am faidhle dà-fhillte a shealltainn"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Dubh"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Bac {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Bac ball"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -491,6 +493,11 @@ msgstr "Chaidh seòladaireachd gu ceangal neo-earbsach a bhacadh"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Blocaichean"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Gorm"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
@@ -657,9 +664,15 @@ msgstr "Tagh cànan"
 msgid "Choose what to compare"
 msgstr "Tagh na tha thu airson coimeas"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Clas"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -668,10 +681,6 @@ msgstr "Tagh na tha thu airson coimeas"
 #: src/features/repository/commit-picker.tsx
 msgid "Clear"
 msgstr "Falamhaich"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Falamhaich a h-uile"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -685,6 +694,10 @@ msgstr "Mac-samhail"
 msgid "Clone repository"
 msgstr "Dèan mac-samhail den tasgadan"
 
+#: src/components/clone-dialog.tsx
+msgid "Clone with a token"
+msgstr "Dèan mac-samhail le tòcan"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -696,13 +709,9 @@ msgstr "Dùin"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Dùin an t-seòladaireachd"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Dùin am panail"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -762,14 +771,9 @@ msgstr "Beachdan"
 msgid "Comments ({0})"
 msgstr "Beachdan ({0})"
 
-#: src/routes/_authenticated/commit/$sha.tsx
-msgid "Commit"
-msgstr "Commit"
-
 #. placeholder {0}: sha.substring(0, 7)
 #. placeholder {1}: data.name
-#: src/routes/_authenticated/$repoId_.commit.$sha.tsx
-#: src/routes/_authenticated/commit/$sha.tsx
+#: src/features/repository/pages.tsx
 msgid "Commit {0} - {1}"
 msgstr "Commit {0} - {1}"
 
@@ -793,8 +797,7 @@ msgid "Compare"
 msgstr "Dèan coimeas"
 
 #. placeholder {0}: data.name
-#: src/routes/_authenticated/$repoId_.compare.$.tsx
-#: src/routes/_authenticated/compare/$.tsx
+#: src/features/repository/pages.tsx
 msgid "Compare - {0}"
 msgstr "Coimeas - {0}"
 
@@ -851,10 +854,6 @@ msgstr "Cha deach susbaint atharrachadh"
 #: src/features/repository/repository-diff.tsx
 msgid "Context"
 msgstr "Co-theacsa"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Fiosrachadh agus mion-fhiosrachadh co-theacsail."
 
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
@@ -939,10 +938,6 @@ msgstr "Cha b' urrainn dearbhadh leis a' chunntas sin. Feuch ris a-rithist."
 msgid "Create"
 msgstr "Cruthaich"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Cruthaich {entityLabel}"
-
 #: src/components/clone-dialog.tsx
 msgid "Create a new authentication token."
 msgstr "Cruthaich tòcan dearbhachaidh ùr."
@@ -998,14 +993,15 @@ msgstr "A' cruthachadh ionad-tasgaidh..."
 msgid "Creating token..."
 msgstr "A' cruthachadh tòcan..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "An t-àite làithreach"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Gnàthaichte"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Saidhean"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1164,10 +1160,6 @@ msgstr "A' teàrnadh"
 msgid "Description"
 msgstr "Tuairisgeul"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Pannal mion-fhiosrachaidh"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1235,6 +1227,10 @@ msgstr "Dh’fhàillig an luchdadh a-nuas"
 #: src/features/repository/blob-viewer.tsx
 msgid "Download file"
 msgstr "Luchdaich a-nuas am faidhle"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Dùblaichte le"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1370,7 +1366,12 @@ msgstr "Cha b' urrainn copaigeadh"
 msgid "Failed to create branch"
 msgstr "Cha b' urrainn meur a chruthachadh"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Cha b' urrainn nì a chruthachadh"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Cha b' urrainn ceangal a chruthachadh"
@@ -1412,6 +1413,7 @@ msgid "Failed to delete token"
 msgstr "Cha b' urrainn tòcan a sguabadh às"
 
 #: src/features/repository/blob-viewer.tsx
+#: src/features/repository/blob-viewer.tsx
 msgid "Failed to download"
 msgstr "Cha b' urrainn luchdadh a-nuas"
 
@@ -1447,6 +1449,7 @@ msgstr "Cha b' urrainn na meuran a luchdadh"
 msgid "Failed to load commit"
 msgstr "Cha b' urrainn an gealladh a luchdadh"
 
+#: src/features/repository/file-browser.tsx
 #: src/features/repository/file-browser.tsx
 msgid "Failed to load files"
 msgstr "Cha b' urrainn na faidhlichean a luchdadh"
@@ -1517,6 +1520,7 @@ msgstr "Cha b' urrainn am brodadh a shàbhaladh"
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
+#: src/features/repository/repository-tabs.tsx
 msgid "Failed to save setting"
 msgstr "Cha b' urrainn an roghainn a shàbhaladh"
 
@@ -1572,10 +1576,8 @@ msgstr "Cha b' urrainn an ceangaltas a luchdadh suas"
 msgid "feature/my-feature"
 msgstr "feature/mo-fheart"
 
-#: src/routes/_authenticated/$repoId_.blob.$ref.$.tsx
-#: src/routes/_authenticated/$repoId_.history.$ref.$.tsx
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
 msgid "file"
 msgstr "faidhle"
 
@@ -1586,9 +1588,8 @@ msgstr "Roghainnean an fhaidhle"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
+#: src/features/repository/pages.tsx
 #: src/features/repository/tabs.tsx
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
 msgid "Files"
 msgstr "Faidhlichean"
 
@@ -1643,6 +1644,11 @@ msgstr "O: {0}"
 msgid "Go back"
 msgstr "Air ais"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Uaine"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "Buidheann"
@@ -1656,6 +1662,10 @@ msgstr "Cuir ann am buidhnean a rèir"
 msgid "Group: {0}"
 msgstr "Buidheann: {0}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Còd heicsa"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 #: src/features/repository/blob-viewer.tsx
 #: src/features/repository/blob-viewer.tsx
@@ -1664,8 +1674,7 @@ msgid "History"
 msgstr "Eachdraidh"
 
 #. placeholder {0}: data.name
-#: src/routes/_authenticated/$repoId_.history.$ref.$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
+#: src/features/repository/pages.tsx
 msgid "History of {fileName} - {0}"
 msgstr "Eachdraidh {fileName} - {0}"
 
@@ -1681,6 +1690,8 @@ msgid "Hot"
 msgstr "Teth"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -1755,6 +1766,10 @@ msgstr "Cleachdadh mu dheireadh {0}"
 msgid "Layout"
 msgstr "Cruth"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Litrichean, àireamhan, tàthanan is fo-loidhnichean a-mhàin"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Litrichean, àireamhan, beàrnan, tàthanan is slaisichean a-mhàin"
@@ -1764,6 +1779,8 @@ msgid "Light"
 msgstr "Soilleir"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Ceanglaichean"
@@ -1777,6 +1794,7 @@ msgid "Load diff"
 msgstr "Luchdaich na h-atharraichidhean"
 
 #: ../../../lib/web/src/components/ui/load-more.tsx
+#: src/features/repository/file-browser.tsx
 #: src/features/repository/file-history.tsx
 msgid "Load more"
 msgstr "Luchdaich barrachd"
@@ -1854,6 +1872,7 @@ msgid "Members"
 msgstr "Buill"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Clàr-taice"
 
@@ -1889,6 +1908,8 @@ msgstr "DiLuain"
 msgid "Month"
 msgstr "Mìos"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "More actions"
 msgstr "Barrachd ghnìomhan"
@@ -1896,6 +1917,11 @@ msgstr "Barrachd ghnìomhan"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Barrachd roghainnean"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Gluais gu"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -1913,6 +1939,7 @@ msgstr "Ga ghluasad gu {0}"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/repository/create-repository-dialog.tsx
 msgid "Name"
 msgstr "Ainm"
@@ -2064,10 +2091,6 @@ msgstr "Cha deach tasgadain a lorg"
 msgid "No results found"
 msgstr "Cha deach toradh a lorg"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Cha deach toraidhean a lorg."
-
 #: src/features/repository/tags-list.tsx
 msgid "No tags yet"
 msgstr "Chan eil tagaichean ann fhathast"
@@ -2100,6 +2123,7 @@ msgstr "Gun shealladh"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2162,9 +2186,9 @@ msgstr "Àireamh"
 msgid "Older history was not searched"
 msgstr "Cha deach eachdraidh nas sine a rannsachadh"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Air"
+#: src/features/repository/repository-tabs.tsx
+msgid "Only the creator of a branch or tag may write to it"
+msgstr "Chan fhaod ach an cruthadair sgrìobhadh do gheug no taga"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -2178,7 +2202,6 @@ msgstr "Fosgail na gnìomhan"
 msgid "Open menu"
 msgstr "Fosgail an clàr-taice"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Fosgail seòladaireachd"
@@ -2209,6 +2232,11 @@ msgstr "Ainm na roghainn"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Roghainnean"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Orains"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2285,6 +2313,11 @@ msgstr "Sguab às an tasgadan seo agus an dàta uile gu sìorraidh"
 msgid "Pick {0} to compare"
 msgstr "Tagh {0} airson coimeas"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Pinc"
+
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
 #: ../../../lib/web/src/features/errors/route-error.tsx
@@ -2339,6 +2372,10 @@ msgid "Processing…"
 msgstr "'Ga phròiseasadh…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Chaidh an t-iarrtas ath-shuidheachadh chun a' bhun-tuiteamais"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Chaidh an t-iarrtas a shàbhaladh"
 
@@ -2390,6 +2427,11 @@ msgstr "Dh'fhàillig an clàradh. Feuch ris a-rithist."
 msgid "Recording produced no audio"
 msgstr "Chan eil fuaim sam bith san chlàradh"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Dearg"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Ag ath-stiùireadh dhan log a-steach."
@@ -2427,19 +2469,13 @@ msgstr "Cuimhneachan"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "Thoir air falbh"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Thoir an criathrag {0} air falbh"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2474,6 +2510,10 @@ msgstr "Thoir an nì air falbh"
 msgid "Remove link"
 msgstr "Thoir an ceangal air falbh"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Thoir am ball air falbh"
+
 #: src/features/repository/repository-tabs.tsx
 msgid "Removing access..."
 msgstr "A' toirt air falbh inntrigeadh..."
@@ -2502,10 +2542,11 @@ msgstr "Ag ath-aithris"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Freagair"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Freagair {0}"
@@ -2516,24 +2557,13 @@ msgstr "Freagair {0}"
 msgid "Repositories"
 msgstr "Stòran-tasgaidh"
 
-#: src/routes/_authenticated/$repoId_.blob.$ref.$.tsx
-#: src/routes/_authenticated/$repoId_.blob.$ref.$.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
 #: src/routes/_authenticated/$repoId_.branches.tsx
-#: src/routes/_authenticated/$repoId_.commit.$sha.tsx
 #: src/routes/_authenticated/$repoId_.commits.tsx
-#: src/routes/_authenticated/$repoId_.compare.$.tsx
-#: src/routes/_authenticated/$repoId_.history.$ref.$.tsx
 #: src/routes/_authenticated/$repoId_.tags.tsx
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
-#: src/routes/_authenticated/$repoId.tsx
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/compare/$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
-#: src/routes/_authenticated/index.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
 msgid "Repository"
 msgstr "Tasgadan"
 
@@ -2545,7 +2575,6 @@ msgstr "Chaidh an tasgadan a chruthachadh"
 msgid "Repository deleted"
 msgstr "Chaidh an tasgadan a sguabadh às"
 
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
 #: src/routes/_authenticated/$repoId.tsx
 msgid "Repository ID is required"
 msgstr "Tha ID an tasgadain a dhìth"
@@ -2553,10 +2582,6 @@ msgstr "Tha ID an tasgadain a dhìth"
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository name is required"
 msgstr "Tha ainm an tasgadain a dhìth"
-
-#: src/routes/_authenticated/commit/$sha.tsx
-msgid "Repository not found"
-msgstr "Cha deach an tasgadan a lorg"
 
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository renamed"
@@ -2612,12 +2637,9 @@ msgid "RSS access revoked"
 msgstr "Chaidh inntrigeadh RSS a chùl-ghairm"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "Sruth RSS"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "Chaidh URL RSS a lethbhreacadh dhan stòr-bhòrd"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2647,18 +2669,17 @@ msgstr "Sàbhail an token seo gu tèarainte. Chan fhaic thu a-rithist e."
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
+#: src/features/repository/repository-tabs.tsx
 msgid "Saving settings..."
 msgstr "A' sàbhaladh nan roghainnean..."
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "Lorg"
 
@@ -2800,6 +2821,7 @@ msgstr "Roghainnean"
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
+#: src/features/repository/repository-tabs.tsx
 msgid "Settings saved"
 msgstr "Roghainnean air an sàbhaladh"
 
@@ -2863,6 +2885,11 @@ msgstr "On a dhealaich iad"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Aon loidhne teacsa a-mhàin"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Liath-sglèata"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2976,6 +3003,11 @@ msgctxt "git tags"
 msgid "Tags"
 msgstr "Tagaichean"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Uaine-ghorm"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3044,11 +3076,7 @@ msgstr "Cha ghabh am faidhle seo a choimeas leis na roghainnean seo."
 msgid "This file is too large to display ({0})"
 msgstr "Tha am faidhle seo ro mhòr airson a shealltainn ({0})"
 
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/commit/$sha.tsx
-#: src/routes/_authenticated/compare/$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
+#: src/features/repository/pages.tsx
 msgid "This page requires a repository context."
 msgstr "Feumaidh an duilleag seo co-theacsa tasglainn."
 
@@ -3082,13 +3110,6 @@ msgstr "Gu"
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
 msgstr "Toglaich an earrann"
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Toglaich am bàr-taoibh"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
@@ -3144,10 +3165,6 @@ msgstr "Dimàirt"
 msgid "Type"
 msgstr "Seòrsa"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Sgrìobh àithne no lorg"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "Sgrìobh teachdaireachd"
@@ -3187,9 +3204,10 @@ msgstr "Stàitean Aonaichte"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3308,6 +3326,11 @@ msgstr "Smachdan seallaidh"
 msgid "View file"
 msgstr "Seall am faidhle"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Bascuinn"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Chan eil taic ri clàradh gutha sa bhrabhsair seo"
@@ -3318,7 +3341,6 @@ msgid "Watch"
 msgstr "Cum sùil"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Air a chumail sùil air"
 
@@ -3334,6 +3356,11 @@ msgstr "Chuir sinn còd dearbhaidh gu <0>{0}</0>. Cuir a-steach an còd gu h-ìo
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"
 msgstr "Diciadain"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Geal"
 
 #: src/features/repository/repository-diff.tsx
 msgid "Whole files"

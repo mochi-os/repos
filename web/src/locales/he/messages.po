@@ -43,6 +43,7 @@ msgstr "(אתה)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[לא מוגדר]"
@@ -67,7 +68,7 @@ msgstr "{0, plural, one {שורה אחת} two {# שורות} many {# שורות}
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {תוצאה אחת} two {# תוצאות} many {# תוצאות} other {# תוצאות}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -127,10 +128,6 @@ msgstr "{count, plural, one {#שב} other {#שב}}"
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} עד {to}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "שם {entityLabel}"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -321,10 +318,6 @@ msgstr "כל המאגרים"
 msgid "Allow anyone to read repository"
 msgstr "אפשר לכולם לקרוא את המאגר"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "לאפשר לכל אחד לחפש {entityLabel}"
-
 #: src/features/repository/create-repository-dialog.tsx
 #: src/features/repository/repository-tabs.tsx
 msgid "Allow anyone to search for repository"
@@ -333,6 +326,11 @@ msgstr "אפשר לכולם לחפש את המאגר"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "אפשר מיון לפי"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "ענבר"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -440,10 +438,6 @@ msgstr "אווטר של {name}"
 msgid "Back"
 msgstr "חזור"
 
-#: src/routes/_authenticated/commit/$sha.tsx
-msgid "Back to commits"
-msgstr "חזור לקומיטים"
-
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Back to home"
@@ -471,10 +465,18 @@ msgstr "קובץ בינארי ({0})"
 msgid "Binary file not shown"
 msgstr "קובץ בינארי אינו מוצג"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "שחור"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "חסום את {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "חסום חבר"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -491,6 +493,11 @@ msgstr "ניווט לקישור לא מהימן נחסם"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "חוסם"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "כחול"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
@@ -621,7 +628,7 @@ msgstr "מופע ששונה"
 #: src/features/repository/commit-changes.tsx
 #: src/features/repository/compare-view.tsx
 msgid "Changes from {0} → {1}"
-msgstr "שינויים מ-{0} → {1}"
+msgstr "שינויים מ-{0} ← {1}"
 
 #. placeholder {0}: shortRef(sha)
 #: src/features/repository/commit-changes.tsx
@@ -657,9 +664,15 @@ msgstr "בחר שפה"
 msgid "Choose what to compare"
 msgstr "בחר מה להשוות"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "מחלקה"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -668,10 +681,6 @@ msgstr "בחר מה להשוות"
 #: src/features/repository/commit-picker.tsx
 msgid "Clear"
 msgstr "נקה"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "נקה הכול"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -685,6 +694,10 @@ msgstr "שכפול"
 msgid "Clone repository"
 msgstr "שכפל מאגר"
 
+#: src/components/clone-dialog.tsx
+msgid "Clone with a token"
+msgstr "שכפול עם אסימון"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -696,13 +709,9 @@ msgstr "סגור"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "סגור ניווט"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "סגור פנל"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -762,14 +771,9 @@ msgstr "תגובות"
 msgid "Comments ({0})"
 msgstr "תגובות ({0})"
 
-#: src/routes/_authenticated/commit/$sha.tsx
-msgid "Commit"
-msgstr "קומיט"
-
 #. placeholder {0}: sha.substring(0, 7)
 #. placeholder {1}: data.name
-#: src/routes/_authenticated/$repoId_.commit.$sha.tsx
-#: src/routes/_authenticated/commit/$sha.tsx
+#: src/features/repository/pages.tsx
 msgid "Commit {0} - {1}"
 msgstr "קומיט {0} - {1}"
 
@@ -793,8 +797,7 @@ msgid "Compare"
 msgstr "השווה"
 
 #. placeholder {0}: data.name
-#: src/routes/_authenticated/$repoId_.compare.$.tsx
-#: src/routes/_authenticated/compare/$.tsx
+#: src/features/repository/pages.tsx
 msgid "Compare - {0}"
 msgstr "השוואה - {0}"
 
@@ -851,10 +854,6 @@ msgstr "התוכן לא שונה"
 #: src/features/repository/repository-diff.tsx
 msgid "Context"
 msgstr "הקשר"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "מידע קונטקסטואלי ופרטים."
 
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
@@ -939,10 +938,6 @@ msgstr "לא ניתן היה לאמת עם החשבון הזה. נסה שוב."
 msgid "Create"
 msgstr "צור"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "יצירת {entityLabel}"
-
 #: src/components/clone-dialog.tsx
 msgid "Create a new authentication token."
 msgstr "צור אסימון אימות חדש."
@@ -998,14 +993,15 @@ msgstr "יוצר מאגר..."
 msgid "Creating token..."
 msgstr "יוצר אסימון..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "מיקום נוכחי"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "מותאם אישית"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "ציאן"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1164,10 +1160,6 @@ msgstr "סדר יורד"
 msgid "Description"
 msgstr "תיאור"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "פאנל פרטים"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1235,6 +1227,10 @@ msgstr "ההורדה נכשלה"
 #: src/features/repository/blob-viewer.tsx
 msgid "Download file"
 msgstr "הורד קובץ"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "משוכפל על ידי"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1370,7 +1366,12 @@ msgstr "ההעתקה נכשלה"
 msgid "Failed to create branch"
 msgstr "יצירת הענף נכשלה"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "יצירת הפריט נכשלה"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "יצירת הקישור נכשלה"
@@ -1412,6 +1413,7 @@ msgid "Failed to delete token"
 msgstr "מחיקת הטוקן נכשלה"
 
 #: src/features/repository/blob-viewer.tsx
+#: src/features/repository/blob-viewer.tsx
 msgid "Failed to download"
 msgstr "ההורדה נכשלה"
 
@@ -1447,6 +1449,7 @@ msgstr "טעינת הענפים נכשלה"
 msgid "Failed to load commit"
 msgstr "טעינת הקומיט נכשלה"
 
+#: src/features/repository/file-browser.tsx
 #: src/features/repository/file-browser.tsx
 msgid "Failed to load files"
 msgstr "טעינת הקבצים נכשלה"
@@ -1517,6 +1520,7 @@ msgstr "שמירת הפרומפט נכשלה"
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
+#: src/features/repository/repository-tabs.tsx
 msgid "Failed to save setting"
 msgstr "שמירת ההגדרה נכשלה"
 
@@ -1572,10 +1576,8 @@ msgstr "העלאת הקובץ המצורף נכשלה"
 msgid "feature/my-feature"
 msgstr "feature/my-feature"
 
-#: src/routes/_authenticated/$repoId_.blob.$ref.$.tsx
-#: src/routes/_authenticated/$repoId_.history.$ref.$.tsx
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
 msgid "file"
 msgstr "קובץ"
 
@@ -1586,9 +1588,8 @@ msgstr "אפשרויות קובץ"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
+#: src/features/repository/pages.tsx
 #: src/features/repository/tabs.tsx
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
 msgid "Files"
 msgstr "קבצים"
 
@@ -1643,6 +1644,11 @@ msgstr "מאת: {0}"
 msgid "Go back"
 msgstr "חזרה"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "ירוק"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "קבוצה"
@@ -1656,6 +1662,10 @@ msgstr "קבץ לפי"
 msgid "Group: {0}"
 msgstr "קבוצה: {0}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "קוד הקסדצימלי"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 #: src/features/repository/blob-viewer.tsx
 #: src/features/repository/blob-viewer.tsx
@@ -1664,8 +1674,7 @@ msgid "History"
 msgstr "היסטוריה"
 
 #. placeholder {0}: data.name
-#: src/routes/_authenticated/$repoId_.history.$ref.$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
+#: src/features/repository/pages.tsx
 msgid "History of {fileName} - {0}"
 msgstr "היסטוריה של {fileName} - {0}"
 
@@ -1681,6 +1690,8 @@ msgid "Hot"
 msgstr "חם"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "מזהה"
 
@@ -1755,6 +1766,10 @@ msgstr "שימוש אחרון {0}"
 msgid "Layout"
 msgstr "פריסה"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "אותיות, ספרות, מקפים וקווים תחתונים בלבד"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "אותיות, ספרות, רווחים, מקפים ולוכסנים בלבד"
@@ -1764,6 +1779,8 @@ msgid "Light"
 msgstr "בהיר"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "קישורים"
@@ -1777,6 +1794,7 @@ msgid "Load diff"
 msgstr "טען שינויים"
 
 #: ../../../lib/web/src/components/ui/load-more.tsx
+#: src/features/repository/file-browser.tsx
 #: src/features/repository/file-history.tsx
 msgid "Load more"
 msgstr "טען עוד"
@@ -1854,6 +1872,7 @@ msgid "Members"
 msgstr "חברים"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "תפריט"
 
@@ -1889,6 +1908,8 @@ msgstr "יום שני"
 msgid "Month"
 msgstr "חודש"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "More actions"
 msgstr "פעולות נוספות"
@@ -1896,6 +1917,11 @@ msgstr "פעולות נוספות"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "אפשרויות נוספות"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "העבר אל"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -1913,6 +1939,7 @@ msgstr "מעביר אל {0}"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/repository/create-repository-dialog.tsx
 msgid "Name"
 msgstr "שם"
@@ -2064,10 +2091,6 @@ msgstr "לא נמצאו מאגרים"
 msgid "No results found"
 msgstr "לא נמצאו תוצאות"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "לא נמצאו תוצאות."
-
 #: src/features/repository/tags-list.tsx
 msgid "No tags yet"
 msgstr "עדיין אין תגיות"
@@ -2100,6 +2123,7 @@ msgstr "אין תצוגות"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2162,9 +2186,9 @@ msgstr "מספר"
 msgid "Older history was not searched"
 msgstr "ההיסטוריה הישנה יותר לא נסרקה"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "פעיל"
+#: src/features/repository/repository-tabs.tsx
+msgid "Only the creator of a branch or tag may write to it"
+msgstr "רק היוצר רשאי לכתוב לענף או לתגית"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -2178,7 +2202,6 @@ msgstr "פתיחת פעולות"
 msgid "Open menu"
 msgstr "פתח תפריט"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "פתח ניווט"
@@ -2209,6 +2232,11 @@ msgstr "שם אפשרות"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "אפשרויות"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "כתום"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2285,6 +2313,11 @@ msgstr "מחק לצמיתות את המאגר הזה וכל הנתונים של�
 msgid "Pick {0} to compare"
 msgstr "בחר את {0} להשוואה"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "ורוד"
+
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
 #: ../../../lib/web/src/features/errors/route-error.tsx
@@ -2339,6 +2372,10 @@ msgid "Processing…"
 msgstr "מעבד…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "הפרומפט אופס לברירת המחדל"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "הפרומפט נשמר"
 
@@ -2390,6 +2427,11 @@ msgstr "ההקלטה נכשלה. נסו שוב."
 msgid "Recording produced no audio"
 msgstr "ההקלטה אינה מכילה שמע"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "אדום"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "מפנה לדף ההתחברות."
@@ -2427,19 +2469,13 @@ msgstr "תזכורת"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "הסר"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "הסר סינון {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2474,6 +2510,10 @@ msgstr "הסר פריט"
 msgid "Remove link"
 msgstr "הסרת קישור"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "הסר חבר"
+
 #: src/features/repository/repository-tabs.tsx
 msgid "Removing access..."
 msgstr "מסיר גישה..."
@@ -2502,10 +2542,11 @@ msgstr "חוזר"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "השב"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "הגב ל-{0}"
@@ -2516,24 +2557,13 @@ msgstr "הגב ל-{0}"
 msgid "Repositories"
 msgstr "מאגרים"
 
-#: src/routes/_authenticated/$repoId_.blob.$ref.$.tsx
-#: src/routes/_authenticated/$repoId_.blob.$ref.$.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
+#: src/features/repository/pages.tsx
 #: src/routes/_authenticated/$repoId_.branches.tsx
-#: src/routes/_authenticated/$repoId_.commit.$sha.tsx
 #: src/routes/_authenticated/$repoId_.commits.tsx
-#: src/routes/_authenticated/$repoId_.compare.$.tsx
-#: src/routes/_authenticated/$repoId_.history.$ref.$.tsx
 #: src/routes/_authenticated/$repoId_.tags.tsx
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
-#: src/routes/_authenticated/$repoId.tsx
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/compare/$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
-#: src/routes/_authenticated/index.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
 msgid "Repository"
 msgstr "מאגר"
 
@@ -2545,7 +2575,6 @@ msgstr "המאגר נוצר"
 msgid "Repository deleted"
 msgstr "המאגר נמחק"
 
-#: src/routes/_authenticated/$repoId_.tree.$ref.$.tsx
 #: src/routes/_authenticated/$repoId.tsx
 msgid "Repository ID is required"
 msgstr "מזהה המאגר נדרש"
@@ -2553,10 +2582,6 @@ msgstr "מזהה המאגר נדרש"
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository name is required"
 msgstr "נדרש שם מאגר"
-
-#: src/routes/_authenticated/commit/$sha.tsx
-msgid "Repository not found"
-msgstr "המאגר לא נמצא"
 
 #: src/features/repository/repository-tabs.tsx
 msgid "Repository renamed"
@@ -2612,12 +2637,9 @@ msgid "RSS access revoked"
 msgstr "גישת RSS נשללה"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "פיד RSS"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "כתובת ה-URL של RSS הועתקה ללוח"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2647,18 +2669,17 @@ msgstr "שמור את האסימון בצורה מאובטחת. לא תוכל ל
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
+#: src/features/repository/repository-tabs.tsx
 msgid "Saving settings..."
 msgstr "שומר הגדרות..."
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "חיפוש"
 
@@ -2800,6 +2821,7 @@ msgstr "הגדרות"
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
 #: src/features/repository/repository-tabs.tsx
+#: src/features/repository/repository-tabs.tsx
 msgid "Settings saved"
 msgstr "ההגדרות נשמרו"
 
@@ -2863,6 +2885,11 @@ msgstr "מאז שהתפצלו"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "שורת טקסט בודדת בלבד"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "אפור צפחה"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2976,6 +3003,11 @@ msgctxt "git tags"
 msgid "Tags"
 msgstr "תגיות"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "טורקיז כהה"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3044,11 +3076,7 @@ msgstr "לא ניתן להשוות קובץ זה עם האפשרויות האל�
 msgid "This file is too large to display ({0})"
 msgstr "קובץ זה גדול מדי להצגה ({0})"
 
-#: src/routes/_authenticated/blob/$ref/$.tsx
-#: src/routes/_authenticated/commit/$sha.tsx
-#: src/routes/_authenticated/compare/$.tsx
-#: src/routes/_authenticated/history/$ref/$.tsx
-#: src/routes/_authenticated/tree/$ref/$.tsx
+#: src/features/repository/pages.tsx
 msgid "This page requires a repository context."
 msgstr "דף זה דורש הקשר של מאגר."
 
@@ -3082,13 +3110,6 @@ msgstr "אל"
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
 msgstr "החלפת מצב מקטע"
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "החלף סרגל צד"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
@@ -3144,10 +3165,6 @@ msgstr "יום שלישי"
 msgid "Type"
 msgstr "סוג"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "הקלד פקודה או חיפוש"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "הקלד הודעה"
@@ -3187,9 +3204,10 @@ msgstr "ארצות הברית"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3308,6 +3326,11 @@ msgstr "פקדי תצוגה"
 msgid "View file"
 msgstr "הצג קובץ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "סגול"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "הקלטה קולית אינה נתמכת בדפדפן זה"
@@ -3318,7 +3341,6 @@ msgid "Watch"
 msgstr "עקוב"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "במעקב"
 
@@ -3334,6 +3356,11 @@ msgstr "שלחנו קוד אימות אל <0>{0}</0>. הזן את הקוד למ�
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"
 msgstr "יום רביעי"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "לבן"
 
 #: src/features/repository/repository-diff.tsx
 msgid "Whole files"

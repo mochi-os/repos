@@ -5,21 +5,22 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 {
-	"version": "2.99",
+	"version": "2.101",
 	"label": "app.name",
 	"classes": ["repository"],
+	"domains": ["repository"],
 	"paths": ["repositories"],
 	"services": ["repositories"],
 
 	"require": {
-		"version": {"minimum": "2.0.14"}
+		"version": {"minimum": "2.0.26"}
 	},
 
 	"architecture": {"engine": "starlark", "version": 4},
 	"execute": ["lib/recommendations.star", "repositories.star"],
 
 	"database": {
-		"schema": 3,
+		"schema": 6,
 		"file": "repositories.db",
 		"create": {"function": "database_create"},
 		"upgrade": {"function": "database_upgrade"},
@@ -76,7 +77,8 @@
 		":repository/-/tree": {"function": "action_tree", "public": true, "read": true},
 		":repository/-/tree/*treepath": {"function": "action_tree", "public": true, "read": true},
 		":repository/-/blob/*blobpath": {"function": "action_blob", "public": true, "read": true},
-		":repository/-/archive/:format": {"function": "action_archive", "public": true, "read": true},
+		":repository/-/raw/*rawpath": {"function": "action_raw", "public": true, "read": true}, // asset-ok: a download the shell follows as a link, embedded by no page
+		":repository/-/archive/:format": {"function": "action_archive", "public": true, "read": true}, // asset-ok: a download the client fetches with its app token
 
 		":repository/git/*path": {"feature": "git", "public": true},
 
@@ -98,7 +100,6 @@
 		"subscribe": {"function": "event_subscribe"},
 		"unsubscribe": {"function": "event_unsubscribe"},
 		"update": {"function": "event_update"},
-		"activity": {"function": "event_activity"},
 		"deleted": {"function": "event_deleted"},
 		"refs": {"function": "event_refs"},
 		"branches": {"function": "event_branches"},
@@ -109,8 +110,10 @@
 		"history": {"function": "event_history"},
 		"tree": {"function": "event_tree"},
 		"blob": {"function": "event_blob"},
+		"raw": {"function": "event_raw"},
 		"archive": {"function": "event_archive"},
-		"merge": {"function": "event_merge"}
+		"merge": {"function": "event_merge"},
+		"merge/check": {"function": "event_merge_check"}
 	},
 
 	"functions": {

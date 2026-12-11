@@ -3,24 +3,19 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useCallback, useMemo } from 'react'
-import { Link } from '@tanstack/react-router'
 import { useLingui } from '@lingui/react/macro'
 import {
-  Card,
-  CardContent,
   EmptyState,
-  EntityAvatar,
   GeneralError,
   LoadMoreTrigger,
   Skeleton,
-  useFormat,
 } from '@mochi/web'
 import { GitCommit } from 'lucide-react'
-import { getCommitTitle } from '@/lib/format'
 import { usePicked } from '@/hooks/use-picked'
 import { useCommits } from '@/hooks/use-repository'
 import { DownloadDropdown } from '@/components/download-dropdown'
-import { PickBox, PickedBar } from './commit-picker'
+import { PickedBar } from './commit-picker'
+import { CommitRows } from './commit-rows'
 
 interface CommitsListProps {
   repoId: string
@@ -36,7 +31,6 @@ export function CommitsList({
   currentRef,
 }: CommitsListProps) {
   const { t } = useLingui()
-  const { formatTimestamp } = useFormat()
   const {
     data,
     isLoading,
@@ -96,48 +90,14 @@ export function CommitsList({
         fingerprint={fingerprint}
         onClear={clear}
       />
-      <Card>
-        <CardContent className='divide-y p-0'>
-          {commits.map((commit) => (
-            <div
-              key={commit.sha}
-              className='hover:bg-hover flex items-start gap-3 p-4 transition-colors'
-            >
-              <PickBox
-                sha={commit.sha}
-                picked={picked.includes(commit.sha)}
-                onToggle={toggle}
-              />
-              <Link
-                to='/$repoId/commit/$sha'
-                params={{ repoId: fingerprint, sha: commit.sha }}
-                className='flex min-w-0 flex-1 items-start gap-4'
-              >
-                <GitCommit className='text-muted-foreground mt-0.5 h-5 w-5 flex-shrink-0' />
-                <div className='min-w-0 flex-1'>
-                  <div className='truncate font-medium'>
-                    {getCommitTitle(commit.message)}
-                  </div>
-                  <div className='text-muted-foreground mt-1 flex items-center gap-2 text-sm'>
-                    <EntityAvatar
-                      seed={commit.email || commit.author}
-                      name={commit.author}
-                      size='xs'
-                    />
-                    <span>{commit.author}</span>
-                    <span>·</span>
-                    <span>{formatTimestamp(commit.date)}</span>
-                  </div>
-                </div>
-                <code className='text-muted-foreground flex-shrink-0 font-mono text-sm'>
-                  {commit.sha.substring(0, 7)}
-                </code>
-              </Link>
-              <DownloadDropdown gitRef={commit.sha} variant='icon' />
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+      <CommitRows
+        commits={commits}
+        fingerprint={fingerprint}
+        picker={{ picked, toggle }}
+        trailing={(commit) => (
+          <DownloadDropdown gitRef={commit.sha} variant='icon' />
+        )}
+      />
       {isFetchNextPageError && error && (
         <GeneralError error={error} minimal mode='inline' reset={loadMore} />
       )}

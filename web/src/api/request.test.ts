@@ -116,7 +116,7 @@ describe('index page info', () => {
 // `<fp>%2F-%2Faccess%2Fset%3Fsubject%3D...%23` made the owner's page GET
 // `<fp>/-/access/set?subject=...` with its token, granting write access.
 describe('repository action prefix', () => {
-  const ENTITY = '1sfEACmTnQhBVgquGhaCs8Jw4SXKF9XY2apnUwJ63duq2QSxh5'
+  const ENTITY = '1TestEntityAbcdefghijkmnopqrstuvwxyz23456789ABCDEF'
 
   function thrown(run: () => unknown): unknown {
     try {

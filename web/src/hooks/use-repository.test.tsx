@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useAuthStore } from '@mochi/web'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useDiffStyle } from './use-repository'
+import { useDiffStyle, useTreeListing } from './use-repository'
 
 const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock('@/api/request', async (importOriginal) => ({
@@ -58,5 +58,56 @@ describe('useDiffStyle', () => {
     await pick(false)
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(post).not.toHaveBeenCalled()
+  })
+})
+
+// A large folder is listed a page at a time (#461): the next page is asked for
+// after the last entry the page before held, and added to it.
+describe('useTreeListing', () => {
+  const withQueries = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      {children}
+    </QueryClientProvider>
+  )
+  const entry = (name: string) => ({ name, type: 'file', sha: name })
+
+  beforeEach(() => {
+    get.mockReset()
+    get.mockImplementation(
+      async (_url: string, config?: { params?: { after?: string } }) =>
+        config?.params?.after === 'b'
+          ? { ref: 'main', path: '', entries: [entry('c')], more: false }
+          : { ref: 'main', path: '', entries: [entry('a'), entry('b')], more: true }
+    )
+  })
+
+  it('asks for the page after the last entry and adds it to the listing', async () => {
+    const { result } = renderHook(() => useTreeListing('repo', 'main', ''), {
+      wrapper: withQueries,
+    })
+    await waitFor(() => expect(result.current.entries).toHaveLength(2))
+    expect(result.current.more).toBe(true)
+    await act(() => result.current.loadMore())
+    expect(get).toHaveBeenLastCalledWith(
+      'tree/main',
+      expect.objectContaining({ params: { after: 'b' } })
+    )
+    expect(result.current.entries.map((e) => e.name)).toEqual(['a', 'b', 'c'])
+    expect(result.current.more).toBe(false)
+  })
+
+  it('asks for nothing more of a folder listed whole', async () => {
+    get.mockResolvedValue({ ref: 'main', path: '', entries: [entry('a')] })
+    const { result } = renderHook(() => useTreeListing('repo', 'main', ''), {
+      wrapper: withQueries,
+    })
+    await waitFor(() => expect(result.current.entries).toHaveLength(1))
+    expect(result.current.more).toBe(false)
+    await act(() => result.current.loadMore())
+    expect(get).toHaveBeenCalledTimes(1)
   })
 })

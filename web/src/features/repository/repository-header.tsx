@@ -19,6 +19,7 @@ interface RepositoryHeaderProps {
   activeTab: RepositoryTabId
   isOwner?: boolean
   isRemote?: boolean
+  allowRead?: boolean
   server?: string
   currentRef?: string
   showDownload?: boolean
@@ -35,6 +36,7 @@ export function RepositoryHeader({
   activeTab,
   isOwner,
   isRemote,
+  allowRead,
   server,
   currentRef,
   showDownload = true,
@@ -74,6 +76,7 @@ export function RepositoryHeader({
             path={path}
             downloadRef={showDownload ? currentRef || 'HEAD' : undefined}
             isOwner={isOwner}
+            allowRead={allowRead}
             subscription={isRemote ? { repoId, name } : undefined}
           />
         </div>

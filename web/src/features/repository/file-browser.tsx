@@ -4,8 +4,9 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useState, useEffect } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { useLingui } from '@lingui/react/macro'
+import { Trans, useLingui } from '@lingui/react/macro'
 import {
+  Button,
   Card,
   CardContent,
   EmptyState,
@@ -15,7 +16,7 @@ import {
 } from '@mochi/web'
 import { Folder } from 'lucide-react'
 import type { TreeEntry } from '@/api/types'
-import { useTree, useBranches } from '@/hooks/use-repository'
+import { useTreeListing, useBranches } from '@/hooks/use-repository'
 import { FileEntry } from '@/components/file-entry'
 import { PathBreadcrumb } from '@/components/path-breadcrumb'
 import { RefSelector } from '@/components/ref-selector'
@@ -61,11 +62,8 @@ export function FileTree({
   }, [initialPath])
 
   const { data: branchesData } = useBranches(repoId)
-  const {
-    data: treeData,
-    isLoading: treeLoading,
-    error,
-  } = useTree(repoId, currentRef, currentPath)
+  const listing = useTreeListing(repoId, currentRef, currentPath)
+  const { data: treeData, isLoading: treeLoading, error } = listing
 
   // Sync ref and path from API response (handles branch names with slashes)
   useEffect(() => {
@@ -104,9 +102,13 @@ export function FileTree({
         fingerprint={fingerprint}
         currentRef={currentRef}
         currentPath={currentPath}
-        entries={treeData?.entries || []}
+        entries={listing.entries}
         isLoading={treeLoading}
         error={error}
+        more={listing.more}
+        onLoadMore={() => void listing.loadMore()}
+        loadingMore={listing.loadingMore}
+        moreError={listing.moreError}
       />
     </div>
   )
@@ -119,10 +121,17 @@ interface FileListingProps {
   entries: TreeEntry[]
   isLoading: boolean
   error: Error | null
+  // A large folder comes a page at a time: more entries follow these.
+  more?: boolean
+  onLoadMore?: () => void
+  loadingMore?: boolean
+  moreError?: unknown
 }
 
 // The entries of one tree, directories first. Shared by the Files tab and the
-// /tree page so the two cannot drift apart.
+// /tree page so the two cannot drift apart. The order is the page's own across
+// the entries loaded so far; a folder listed in pages adds each page's entries
+// into it.
 export function FileListing({
   fingerprint,
   currentRef,
@@ -130,6 +139,10 @@ export function FileListing({
   entries,
   isLoading,
   error,
+  more,
+  onLoadMore,
+  loadingMore,
+  moreError,
 }: FileListingProps) {
   const { t } = useLingui()
 
@@ -171,6 +184,23 @@ export function FileListing({
                 basePath={currentPath}
               />
             ))}
+          </div>
+        )}
+        {!isLoading && !error && more && onLoadMore && (
+          <div className='flex flex-col items-center gap-2 border-t p-3'>
+            {moreError != null && (
+              <div className='text-destructive text-sm'>
+                {getErrorMessage(moreError, t`Failed to load files`)}
+              </div>
+            )}
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={onLoadMore}
+              loading={loadingMore}
+            >
+              <Trans>Load more</Trans>
+            </Button>
           </div>
         )}
       </CardContent>

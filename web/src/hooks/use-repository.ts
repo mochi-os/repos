@@ -5,6 +5,7 @@
 import { useState } from 'react'
 import {
   infiniteQueryOptions,
+  queryOptions,
   useInfiniteQuery,
   useQuery,
   useQueries,
@@ -146,9 +147,16 @@ export async function getCommits(
   return response.commits ?? []
 }
 
-export function getTree(ref: string, path?: string, baseURL?: string) {
+// after asks for the page of a large folder that follows the entry it names.
+export function getTree(
+  ref: string,
+  path?: string,
+  baseURL?: string,
+  after?: string
+) {
   return reposRequest.get<TreeResponse>(endpoints.repo.tree(ref, path), {
     baseURL,
+    params: after ? { after } : undefined,
   })
 }
 
@@ -265,16 +273,29 @@ export function primeCommits(
 
 // Hooks
 
-// useRepoInfo fetches class-level info (list of all repositories)
+// How long the class-level info is taken as current: long enough for the
+// sidebar and the list page to take up the answer the layout's loader asked
+// for rather than ask again. Every write that changes the list refetches it at
+// once.
+export const LOADED_FRESH = 3_000
+
+// The class-level info (list of all repositories), shared by the layout's
+// loader, the sidebar and the list page's loader.
 // Uses explicit class-level baseURL to work correctly from any page
-export function useRepoInfo() {
-  return useQuery({
+export function repoInfoQuery() {
+  return queryOptions({
     queryKey: repoKeys.info(),
     queryFn: () =>
       reposRequest.get<InfoResponse>(endpoints.repo.info, {
         baseURL: appBasePath(),
       }),
+    staleTime: LOADED_FRESH,
   })
+}
+
+// useRepoInfo fetches class-level info (list of all repositories)
+export function useRepoInfo() {
+  return useQuery(repoInfoQuery())
 }
 
 export function useBranches(repoId: string) {
@@ -364,6 +385,58 @@ export function useTree(repoId: string, ref: string, path?: string) {
     staleTime: refFresh(ref),
     retry: false,
   })
+}
+
+// A folder's listing, a page at a time where the server pages a large one: the
+// first page is the tree query a loader may have primed, and each further page
+// is asked for after the last entry of the page before, in the server's order.
+// An entry a refreshed first page repeats is kept once.
+export function useTreeListing(repoId: string, ref: string, path?: string) {
+  const first = useTree(repoId, ref, path)
+  const key = `${repoId}\n${ref}\n${path ?? ''}`
+  const [later, setLater] = useState<{ key: string; pages: TreeResponse[] }>({
+    key,
+    pages: [],
+  })
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [moreError, setMoreError] = useState<unknown>(null)
+  const pages = later.key === key ? later.pages : []
+  const last = pages.length > 0 ? pages[pages.length - 1] : first.data
+  const seen = new Set<string>()
+  const entries = [first.data, ...pages]
+    .flatMap((page) => page?.entries ?? [])
+    .filter((entry) => {
+      if (seen.has(entry.name)) return false
+      seen.add(entry.name)
+      return true
+    })
+  const loadMore = async () => {
+    const after = last?.entries[last.entries.length - 1]?.name
+    if (!last?.more || !after || loadingMore) return
+    setLoadingMore(true)
+    setMoreError(null)
+    try {
+      const page = await getTree(ref, path, undefined, after)
+      setLater((held) => ({
+        key,
+        pages: [...(held.key === key ? held.pages : []), page],
+      }))
+    } catch (error) {
+      setMoreError(error)
+    } finally {
+      setLoadingMore(false)
+    }
+  }
+  return {
+    data: first.data,
+    isLoading: first.isLoading,
+    error: first.error,
+    entries,
+    more: !!last?.more,
+    loadMore,
+    loadingMore,
+    moreError,
+  }
 }
 
 export function useBlob(repoId: string, ref: string, path: string) {

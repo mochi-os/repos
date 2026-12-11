@@ -42,9 +42,10 @@ describe('encodeRef', () => {
 
 // A repository id or a commit is one segment, so it goes in through path: one
 // holding `../delete`, a query or a slash would otherwise aim the request at
-// another action. Core routes on the decoded path, so a slash is refused.
+// another action. Core keeps an encoded slash inside its segment, so only the
+// dot segments and the empty value are refused.
 describe('single-segment endpoints', () => {
-  const REFUSED = ['../delete', 'a/b', '.', '..', '']
+  const REFUSED = ['.', '..', '']
   const SHA = '3f786850e387550fdab836ed7e6dc881de23001b'
 
   it('keeps a repository id or a commit as is', () => {
@@ -59,8 +60,10 @@ describe('single-segment endpoints', () => {
     }
   })
 
-  it('encodes a query in a commit into the one segment', () => {
+  it('encodes a query, a slash or a climb into the one segment', () => {
     expect(endpoints.repo.commit('x?y=1')).toBe('commit/x%3Fy%3D1')
+    expect(endpoints.repo.commit('../delete')).toBe('commit/..%2Fdelete')
+    expect(endpoints.repo.share('a/b')).toBe('a%2Fb/-/share')
   })
 
   it('names a ref the way it did before', () => {
