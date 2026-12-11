@@ -87,7 +87,6 @@ function RepositoryPage() {
       onTabChange={(next) =>
         void navigate({ search: { tab: next }, replace: true })
       }
-      remember
     />
   )
 }

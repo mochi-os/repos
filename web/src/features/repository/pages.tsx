@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { Trans, useLingui } from '@lingui/react/macro'
-import { Header, Main, useAuthStore, usePageTitle } from '@mochi/web'
+import { Header, Main, usePageTitle } from '@mochi/web'
 import { FolderGit2 } from 'lucide-react'
 import {
   compareRange,
@@ -13,7 +13,6 @@ import {
   type CompareSearch,
 } from '@/lib/diff-options'
 import { useBranches } from '@/hooks/use-repository'
-import { setLastRepo } from '@/hooks/use-repos-storage'
 import { useRepositoryWebsocket } from '@/hooks/use-repository-websocket'
 import { BlobViewer } from './blob-viewer'
 import { useCommitChanges } from './commit-changes'
@@ -251,19 +250,15 @@ export function CommitPage({
   )
 }
 
-// A repository's own page, with its tabs. remember: the address names the
-// repository, so the app opens on it again next time; on its own domain it is
-// the app's front page already.
+// A repository's own page, with its tabs.
 export function RepositoryHome({
   data,
   tab,
   onTabChange,
-  remember,
 }: {
   data: RepositoryPageData
   tab?: RepositoryTabId
   onTabChange: (tab: RepositoryTabId) => void
-  remember?: boolean
 }) {
   const { t } = useLingui()
   const name = data.name || t`Repository`
@@ -276,12 +271,6 @@ export function RepositoryHome({
   // from find, exactly the case this exists for. Use the resolved fingerprint.
   const fingerprint = data.fingerprint || data.repoId
   useRepositoryWebsocket(fingerprint)
-
-  // Store last visited repository for restoration on next entry (authenticated users only)
-  const isLoggedIn = useAuthStore((s) => s.isAuthenticated)
-  useEffect(() => {
-    if (remember && isLoggedIn) setLastRepo(data.repoId)
-  }, [remember, isLoggedIn, data.repoId])
 
   const repoId = data.id || data.repoId
   return (
