@@ -250,22 +250,22 @@ def event_text(e, field, fallback=""):
 # enough that the row count cannot be driven up without bound.
 subscribers_maximum = 10000
 
-# Minimum gap between archive builds for one repository by one caller.
-# action_archive is public, so an anonymous caller can ask for a full archive
-# of any ref in any of three formats, and each request rebuilds one from
-# scratch.
+# Minimum gap between archive requests for one repository by one caller.
+# action_archive is public, so anyone can ask for a full archive of any ref in
+# any of three formats.
 archive_age = 10
 
-# archive_throttled(repo_id, caller) -> bool: Whether caller asked for an
-# archive of the repository within archive_age, stamping the request when it
-# did not. The clock is per caller, so one caller's downloads keep nobody else
-# waiting: a signed-in caller or a peer by its identity, and the anonymous
-# callers of a repository together, since an app is not told their address.
-# Kept in the cache, whose entry age is meant for such bookkeeping, of the
-# account the request works on: the owner's for an anonymous caller and for a
+# archive_throttled(repo_id, caller) -> bool: Whether an archive of the
+# repository was asked for within archive_age, stamping the request when it was
+# not: by caller, a signed-in caller's identity, or with none by any peer. A
+# peer's request is metered by the repository, not by the identity it sends,
+# which a peer makes at will. A signed-out caller is metered by core, by the
+# network address an app is not told, and core keeps each archive it builds,
+# so a repeat is a file read. Kept in the cache, whose entry age is meant for
+# such bookkeeping, of the account the request works on: the owner's for a
 # peer's request, the caller's own when signed in.
 def archive_throttled(repo_id, caller):
-    name = "throttle/archive/%s/%s" % (repo_id, caller if mochi.text.valid(caller, "entity") else "anonymous")
+    name = "throttle/archive/%s/%s" % (repo_id, caller if mochi.text.valid(caller, "entity") else "peers")
     age = mochi.cache.age(name)
     if age != None and age < archive_age:
         return True
@@ -1889,10 +1889,11 @@ def action_archive(a):
     if not valid_ref(ref):
         return a.error.label(400, "errors.invalid_ref")
 
-    # This action is public, and every request builds a whole archive, so each
-    # caller waits archive_age between them. A request this server relays to
-    # the owner is metered there, by the identity it goes as.
-    if not is_remote and archive_throttled(repo_id, a.user.identity.id if a.user and a.user.identity else ""):
+    # This action is public, so a signed-in caller waits archive_age between
+    # requests; core meters a signed-out one by address. A request this server
+    # relays to the owner is metered there.
+    caller = a.user.identity.id if a.user and a.user.identity else ""
+    if not is_remote and caller and archive_throttled(repo_id, caller):
         return a.error.label(429, "errors.too_many_requests")
 
     content_types = {
@@ -3249,10 +3250,10 @@ def event_archive(e):
         e.stream.write({"error": "errors.invalid_ref", "code": 400})
         return
 
-    # The gate action_archive applies to a local download: a subscriber's
-    # request builds the archive here, so it is metered here too, by the
-    # identity it came as.
-    if archive_throttled(repo_id, requester or ""):
+    # A subscriber's request builds the archive here, so it is metered here
+    # too: by the repository, since each new identity a peer sends would
+    # otherwise bring a clock of its own.
+    if archive_throttled(repo_id, ""):
         e.stream.write({"error": "errors.too_many_requests", "code": 429})
         return
 
