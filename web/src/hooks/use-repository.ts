@@ -411,7 +411,7 @@ export function useTreeListing(repoId: string, ref: string, path?: string) {
       return true
     })
   const loadMore = async () => {
-    const after = last?.entries[last.entries.length - 1]?.name
+    const after = last?.next || last?.entries[last.entries.length - 1]?.name
     if (!last?.more || !after || loadingMore) return
     setLoadingMore(true)
     setMoreError(null)

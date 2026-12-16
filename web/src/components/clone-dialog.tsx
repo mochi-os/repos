@@ -43,6 +43,9 @@ interface TokenGetResponse {
   // exists only at creation, so there is nothing to hand back a second time.
   token?: string
   existing?: boolean
+  // When the credential stops working, in Unix seconds; 0 or absent where it
+  // does not.
+  expires?: number
 }
 
 interface TokenCreateResponse {
@@ -96,6 +99,7 @@ export function CloneDialog({
   const [newTokenName, setNewTokenName] = useState('')
   const [newToken, setNewToken] = useState<string | null>(null)
   const [tokenExisting, setTokenExisting] = useState(false)
+  const [tokenExpires, setTokenExpires] = useState(0)
   // Whether the command shown was asked for with a token. The user's token
   // reaches every repository they can, so it is minted only when they ask for
   // one or the repository cannot be cloned without.
@@ -171,6 +175,7 @@ export function CloneDialog({
         { name: cloneTarget(repoPath) }
       )
       setTokenExisting(response.existing === true)
+      setTokenExpires(response.expires ?? 0)
       setCloneCommand(buildCloneUrl(response.token ?? null))
       setView('clone')
     } catch (error) {
@@ -195,6 +200,7 @@ export function CloneDialog({
       setNewTokenName('')
       setNewToken(null)
       setTokenAsked(false)
+      setTokenExpires(0)
       return
     }
     // Anonymous viewers, and anyone on a repository anyone may read, get the
@@ -347,6 +353,15 @@ export function CloneDialog({
                       again.
                     </Trans>
                   )}
+                  {tokenExpires > 0 && (
+                    <>
+                      {' '}
+                      <Trans>
+                        It works for this repository until{' '}
+                        {formatTimestamp(tokenExpires)}.
+                      </Trans>
+                    </>
+                  )}
                 </p>
               )}
               <ResponsiveDialogFooter className='flex-row gap-2 sm:justify-between'>
@@ -397,6 +412,17 @@ export function CloneDialog({
                               <Trans>
                                 Last used{' '}
                                 {formatTimestamp(token.used, t`Never`)}
+                              </Trans>
+                            </>
+                          ) : (
+                            ''
+                          )}
+                          {token.expires ? (
+                            <>
+                              {' '}
+                              ·{' '}
+                              <Trans>
+                                Expires {formatTimestamp(token.expires)}
                               </Trans>
                             </>
                           ) : (

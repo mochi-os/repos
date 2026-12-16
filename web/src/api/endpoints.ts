@@ -71,13 +71,10 @@ const endpoints = {
       `history/${encodeRef(ref)}/${encodeRef(file)}`, // path-ok: encodeRef encodes each segment
     preference: 'diff/preference',
     preferenceSet: 'diff/preference/set',
-  },
-  // User/group search
-  users: {
-    search: '-/users/search',
-  },
-  groups: {
-    list: '-/groups',
+    // The people and groups the Access tab grants to, asked of the
+    // repository itself: a domain routed to it answers no class action.
+    users: 'users/search',
+    groups: 'groups',
   },
 } as const
 

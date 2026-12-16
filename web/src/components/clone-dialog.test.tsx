@@ -92,6 +92,21 @@ describe('The Clone dialog', () => {
     expect(await command()).toContain('none:secret@')
   })
 
+  it('says how long the token it minted works', async () => {
+    state.post.mockResolvedValue({ token: 'secret', expires: 1893456000 })
+    show(false)
+    expect(await command()).toContain('none:secret@')
+    expect(
+      await screen.findByText(/It works for this repository until/)
+    ).toBeTruthy()
+  })
+
+  it('says nothing of an expiry the answer does not name', async () => {
+    show(false)
+    await command()
+    expect(screen.queryByText(/It works for this repository until/)).toBeNull()
+  })
+
   it('mints one where the page does not say who may read', async () => {
     show(undefined)
     await waitFor(() => expect(state.post).toHaveBeenCalledTimes(1))

@@ -32,6 +32,7 @@ REMOTE_ERRORS = [
     "errors.invalid_commit_sha",
     "errors.invalid_data",
     "errors.invalid_ref",
+    "errors.no_common_ancestor",
     "errors.no_common_history",
     "errors.path_is_required",
     "errors.ref_not_found_remote",
@@ -305,7 +306,8 @@ def archive_label(ref, sha):
 # Sanitise a peer-supplied Content-Disposition filename. net/http strips CR and
 # LF from header values but not double quotes, so a hostile owner could
 # otherwise close the quoted parameter and pick the saved name and extension.
-def safe_filename(name, fallback):
+# limit is the most bytes the name keeps.
+def safe_filename(name, fallback, limit=100):
     out = ""
     for c in str(name).elems():
         if c in '"\\/':
@@ -316,7 +318,50 @@ def safe_filename(name, fallback):
     out = out.strip()
     if not out:
         return fallback
-    return out[:100]
+    return name_cut(out, limit)
+
+# name_cut(name, limit) -> name cut to at most limit bytes, never inside a
+# character, keeping a short extension whole so the file still opens as what
+# it is.
+def name_cut(name, limit):
+    if len(name) <= limit:
+        return name
+    extension = ""
+    dot = name.rfind(".")
+    if dot > 0 and len(name) - dot <= 16 and len(name) - dot < limit:
+        extension = name[dot:]
+        name = name[:dot]
+    room = limit - len(extension)
+    count = room
+    for _ in range(room + 1):
+        head = mochi.text.cut(name, count)
+        if len(head) <= room:
+            return head + extension
+        # A character is at most four bytes, so dropping a quarter of the
+        # excess in characters never drops more than it must.
+        count -= max(1, (len(head) - room + 3) // 4)
+    return extension
+
+# disposition(name) -> the Content-Disposition of a download saved as name:
+# filename an ASCII stand-in every client reads, and filename* the name itself
+# (RFC 6266), where it is not ASCII.
+def disposition(name):
+    plain = ""
+    for c in name.codepoints():
+        plain += c if ord(c) < 128 else "_"
+    value = 'attachment; filename="%s"' % plain
+    if plain == name:
+        return value
+    # Starlark's % has no field width, so each byte is spelt in hex by hand.
+    hexadecimal = "0123456789ABCDEF"
+    encoded = ""
+    for byte in name.elem_ords():
+        c = chr(byte)
+        if byte < 128 and (c.isalnum() or c in "!#$&+-.^_`|~"):
+            encoded += c
+        else:
+            encoded += "%" + hexadecimal[byte // 16] + hexadecimal[byte % 16]
+    return value + "; filename*=UTF-8''" + encoded
 
 # No branches and no tags: a missing tree is then the normal answer rather
 # than a bad ref.
@@ -358,8 +403,9 @@ def tree_present(repo_id, ref, path):
 
 # tree_page(repo_id, ref, path, after, limit) -> dict or None: The entries of
 # directory path after the one named after, at most limit of them in git's
-# order, as {"entries", "more"}; None for a ref or path not found. A core that
-# cannot page answers the whole directory, with no more.
+# order, as {"entries", "more"}, and "next", the cursor the following page
+# starts after, where the core names one; None for a ref or path not found. A
+# core that cannot page answers the whole directory, with no more.
 def tree_page(repo_id, ref, path, after, limit):
     if tree_paged():
         return mochi.git.tree(repo_id, ref, path, after=after, limit=limit)
@@ -368,11 +414,23 @@ def tree_page(repo_id, ref, path, after, limit):
         return None
     return {"entries": entries, "more": False}
 
+# tree_answer(ref, path, tree) -> dict: A page of a listing as an action or a
+# peer answers it: next only where the core named it, so a reader asks for the
+# following page after the cursor rather than after the last entry's name.
+def tree_answer(ref, path, tree):
+    answer = {"ref": ref, "path": path, "entries": tree["entries"] or [], "more": tree["more"]}
+    if tree.get("next"):
+        answer["next"] = tree["next"]
+    return answer
+
 # tree_window(after, limit) -> (after, limit) or None: A listing's page as a
 # client or a peer asked for it, None where either is not one. No limit is a
-# whole page.
+# whole page. after is an entry's name, or the cursor a page answered as next,
+# which ends in "/" where it names a folder, as git orders one.
 def tree_window(after, limit):
-    if type(after) != "string" or len(after) > TREE_AFTER or "/" in after:
+    if type(after) != "string" or len(after) > TREE_AFTER + 1:
+        return None
+    if "/" in (after[:-1] if after.endswith("/") else after):
         return None
     if limit == "" or limit == None:
         return (after, TREE_PAGE)
@@ -573,6 +631,22 @@ def part_slice(items, name, part):
         size += cost
     return out, None
 
+# part_items(value, name) -> bool: whether an owner's list name is one a reader
+# can show: a list of dicts, each naming itself by its PART_KEYS field as text.
+def part_items(value, name):
+    if type(value) not in ["list", "tuple"]:
+        return False
+    key = PART_KEYS[name]
+    for item in value:
+        if type(item) != "dict" or type(item.get(key)) != "string":
+            return False
+    return True
+
+# part_default(reply) -> bool: whether the default branch an owner's reply
+# names, if any, is text.
+def part_default(reply):
+    return reply.get("default") == None or type(reply.get("default")) == "string"
+
 # part_gather(repo_id, event, content, peer, name) -> the owner's reply to event
 # with list name holding every item, asked for part by part; or an error reply.
 # A list that stopped short, ran past PART_TIME or held more than PART_GATHERED
@@ -595,11 +669,13 @@ def part_gather(repo_id, event, content, peer, name):
                 return reply
             return {"error": "errors.remote", "code": 502}
         if reply.get("part") == None:
-            if first == None:
+            # An owner from before parts answers the whole list at once, held
+            # to the same shape as a part's.
+            if first == None and part_items(reply.get(name), name) and part_default(reply):
                 return reply
             return {"error": "errors.remote", "code": 502}
         value = reply.get(name)
-        if type(value) not in ["list", "tuple"] or len(value) > rows:
+        if not part_items(value, name) or len(value) > rows or (first == None and not part_default(reply)):
             return {"error": "errors.remote", "code": 502}
         held += len(str(reply))
         if held > gathered:
@@ -809,13 +885,13 @@ def action_create(a):
     if not mochi.text.valid(privacy, "privacy"):
         return a.error.label(400, "errors.invalid_privacy")
 
-    # Check for duplicate name
-    existing = mochi.db.row("select id from repositories where name = ?", name)
+    # Check for duplicate name and path among the user's own repositories: a
+    # subscribed copy keeps its owner's, which the unique indexes leave out.
+    existing = mochi.db.row("select id from repositories where name = ? and owner = 1", name)
     if existing:
         return a.error.label(400, "errors.a_repository_with_that_name_already_exists")
 
-    # Check for duplicate path
-    existing_path = mochi.db.row("select id from repositories where path = ?", path)
+    existing_path = mochi.db.row("select id from repositories where path = ? and owner = 1", path)
     if existing_path:
         return a.error.label(400, "errors.repository_path_taken")
 
@@ -837,13 +913,13 @@ def action_create(a):
     if creator:
         mochi.access.allow(creator, "repository/" + entity_id, "*", creator)
 
-    # Re-check uniqueness after the slow entity/git work: name and path are not
-    # unique indexes (a failing insert would abort with nothing to clean up), so
-    # a concurrent create can only be caught by looking again.
-    if mochi.db.exists("select 1 from repositories where name = ?", name):
+    # Re-check uniqueness after the slow entity/git work, so a concurrent create
+    # that took the name or path meanwhile is refused before anything is
+    # written; the insert below is ignored for the one that still slips past.
+    if mochi.db.exists("select 1 from repositories where name = ? and owner = 1", name):
         repository_discard(entity_id, creator)
         return a.error.label(400, "errors.a_repository_with_that_name_already_exists")
-    if mochi.db.exists("select 1 from repositories where path = ?", path):
+    if mochi.db.exists("select 1 from repositories where path = ? and owner = 1", path):
         repository_discard(entity_id, creator)
         return a.error.label(400, "errors.repository_path_taken")
 
@@ -915,7 +991,7 @@ def action_settings_set(a):
     if path:
         if not valid_path(path):
             return a.error.label(400, "errors.path_must_be_lowercase_letters_numbers_and_hyphens_1_100_cha")
-        existing = mochi.db.row("select id from repositories where path = ? and id != ?", path, repo["id"])
+        existing = mochi.db.row("select id from repositories where path = ? and id != ? and owner = 1", path, repo["id"])
         if existing:
             return a.error.label(400, "errors.repository_path_taken")
         updates.append("path = ?")
@@ -986,7 +1062,7 @@ def action_rename(a):
 
     # action_create refuses a duplicate name twice over; renaming re-created the
     # collision it exists to prevent.
-    if mochi.db.exists("select 1 from repositories where name=? and id!=?", name, repo["id"]):
+    if mochi.db.exists("select 1 from repositories where name=? and id!=? and owner=1", name, repo["id"]):
         return a.error.label(400, "errors.a_repository_with_that_name_already_exists")
 
     # Local database first: its unique index settles a rename racing another
@@ -1708,12 +1784,7 @@ def action_tree(a):
             }}
         return a.error.label(404, "errors.ref_not_found", ref=ref)
 
-    return {"data": {
-        "ref": ref,
-        "path": path,
-        "entries": tree["entries"] or [],
-        "more": tree["more"],
-    }}
+    return {"data": tree_answer(ref, path, tree)}
 
 # Action: Get blob content
 def action_blob(a):
@@ -1795,9 +1866,26 @@ def action_blob(a):
 def raw_served():
     return hasattr(mochi.git.blob, "write")
 
+# The most bytes the name a file is downloaded under keeps: what most file
+# systems hold.
+RAW_NAME = 255
+
 # raw_name(path) -> string: The name a file downloads under: its own.
 def raw_name(path):
-    return safe_filename(path.split("/")[-1], "file")
+    return safe_filename(path.split("/")[-1], "file", RAW_NAME)
+
+# stream_header(repo_id, event, content, server) -> (stream, header): a stream
+# to a repository's owner and the header it answers first, or (None, an error
+# reply) where none opened or the header is not an object.
+def stream_header(repo_id, event, content, server):
+    peer = mochi.remote.peer(server) if server else None
+    s = mochi.remote.stream(repo_id, "repositories", event, content, peer)
+    if not s:
+        return None, {"error": "errors.remote_connect_failed", "code": 503}
+    head = s.read()
+    if type(head) != "dict":
+        return None, {"error": "errors.remote_request_failed", "code": 502}
+    return s, head
 
 # The most bytes a subscribed copy relays of one file from its owner, as for
 # an archive: they come from another peer, which could otherwise stream
@@ -1838,17 +1926,13 @@ def action_raw(a):
         return a.error.label(400, "errors.path_is_required")
 
     if is_remote:
-        peer = mochi.remote.peer(server) if server else None
-        s = mochi.remote.stream(repo_id, "repositories", "raw", {"ref": ref, "path": path}, peer)
+        s, head = stream_header(repo_id, "raw", {"ref": ref, "path": path}, server)
         if not s:
-            return a.error.label(503, "errors.remote_connect_failed")
-        head = s.read()
-        if type(head) != "dict":
-            return a.error.label(502, "errors.remote_request_failed")
+            return a.error.label(head["code"], head["error"])
         if head.get("error"):
             return remote_error(a, head, 404, path=path)
         a.header("Content-Type", "application/octet-stream")
-        a.header("Content-Disposition", 'attachment; filename="%s"' % raw_name(path))
+        a.header("Content-Disposition", disposition(raw_name(path)))
         a.write.stream(s, maximum=raw_maximum)
         return None
 
@@ -1857,7 +1941,7 @@ def action_raw(a):
     # Never a type a browser would show in place: the bytes are whatever was
     # pushed, served from this app's own origin.
     a.header("Content-Type", "application/octet-stream")
-    a.header("Content-Disposition", 'attachment; filename="%s"' % raw_name(path))
+    a.header("Content-Disposition", disposition(raw_name(path)))
     mochi.git.blob.write(repo_id, ref, path)
     return None
 
@@ -1906,18 +1990,11 @@ def action_archive(a):
         # Proxy to the owning peer over P2P. The peer resolves the ref, picks
         # the prefix, and streams archive bytes back; we relay the bytes to
         # the browser unchanged.
-        peer = mochi.remote.peer(server) if server else None
-        s = mochi.remote.stream(repo_id, "repositories", "archive", {
-            "ref": ref,
-            "format": format,
-        }, peer)
+        s, head = stream_header(repo_id, "archive", {"ref": ref, "format": format}, server)
         if not s:
-            return a.error.label(503, "errors.remote_connect_failed")
+            return a.error.label(head["code"], head["error"])
 
         # Header message: error or {filename, ...}
-        head = s.read()
-        if not head:
-            return a.error.label(502, "errors.remote_request_failed")
         if head.get("error"):
             # The owner's own refusal - a bad ref, or its download throttle -
             # rather than a generic failure.
@@ -1931,8 +2008,7 @@ def action_archive(a):
             return a.error.label(502, "errors.remote_server_does_not_support_archive_download")
 
         a.header("Content-Type", content_types[format])
-        a.header("Content-Disposition",
-                 'attachment; filename="%s"' % safe_filename(filename, "archive." + format))
+        a.header("Content-Disposition", disposition(safe_filename(filename, "archive." + format)))
         # Cap the relay: the bytes come from another peer, and without a bound a
         # hostile owner could stream without end.
         a.write.stream(s, maximum=1024 * 1024 * 1024)
@@ -1951,8 +2027,7 @@ def action_archive(a):
     filename = "%s-%s.%s" % (base, label, format)
 
     a.header("Content-Type", content_types[format])
-    a.header("Content-Disposition",
-             'attachment; filename="%s"' % safe_filename(filename, "archive." + format))
+    a.header("Content-Disposition", disposition(safe_filename(filename, "archive." + format)))
 
     mochi.git.archive(repo_id, sha, format, base)
     return None
@@ -1999,6 +2074,25 @@ def action_groups(a):
     results = mochi.service.call("friends", "groups/list")
     return {"data": {"groups": results or []}}
 
+# The people and groups the Access tab of a repository grants to, asked of the
+# repository: a domain routed to one answers no class-level action. Its
+# administrator alone sets its access, so only they are answered.
+def action_repository_users_search(a):
+    repo = get_repo(a)
+    if not repo:
+        return a.error.label(404, "errors.repository_not_found")
+    if not check_admin_access(a, repo["id"]):
+        return a.error.label(403, "errors.access_denied")
+    return action_users_search(a)
+
+def action_repository_groups(a):
+    repo = get_repo(a)
+    if not repo:
+        return a.error.label(404, "errors.repository_not_found")
+    if not check_admin_access(a, repo["id"]):
+        return a.error.label(403, "errors.access_denied")
+    return action_groups(a)
+
 # Action: Create a new authentication token
 def action_token_create(a):
     if not a.user:
@@ -2017,26 +2111,40 @@ def action_token_create(a):
 
     return {"data": {"token": token}}
 
-# Action: Mint the clone dialog's git credential once. A token's plaintext
-# exists only at creation, so an existing one is reported as {existing: True}
-# and the dialog shows the credential-less clone URL instead.
+# The seconds the clone dialog's git credential lasts.
+TOKEN_CLONE = 365 * 86400
+
+# Action: Mint the clone dialog's git credential for the repository once. A
+# token's plaintext exists only at creation, so an existing one is reported as
+# {existing: True} and the dialog shows the credential-less clone URL instead.
+# The credential opens this repository alone, where core honours the binding,
+# and lasts a year: the command it is written into is meant to be copied. Both
+# answers carry its expiry. A longer-lived token, for every repository, is the
+# dialog's named "create token".
 def action_token_ensure(a):
     if not a.user:
         return a.error.label(401, "errors.not_logged_in")
+
+    repo = get_repo(a)
+    if not repo:
+        return a.error.label(404, "errors.repository_not_found")
 
     name = a.input("name", "").strip()
     if not name or len(name) > 100:
         return a.error.label(400, "errors.token_name_is_too_long_max_100_characters")
 
+    now = mochi.time.now()
     for existing in mochi.token.list() or []:
-        if existing.get("name") == name:
-            return {"data": {"existing": True}}
+        expires = existing.get("expires") or 0
+        if existing.get("entity") == repo["id"] and (expires == 0 or expires > now):
+            return {"data": {"existing": True, "expires": expires}}
 
-    token = mochi.token.create(name, ["git"], 0, ":repository/git/*path", "")
+    expires = now + TOKEN_CLONE
+    token = mochi.token.create(name, ["git"], expires, ":repository/git/*path", repo["id"])
     if not token:
         return a.error.label(500, "errors.failed_to_create_token")
 
-    return {"data": {"token": token}}
+    return {"data": {"token": token, "expires": expires}}
 
 # Action: List authentication tokens
 def action_token_list(a):
@@ -2143,13 +2251,48 @@ def service_file(s, params=None):
     path = p.get("path", "")
     return mochi.git.blob.content(repo_id, ref, path)
 
+# The most entries the tree service lists in one answer for a caller that names
+# no page; a larger directory is listed only a page at a time.
+TREE_SERVICE = 10000
+
 def service_tree(s, params=None):
-    """List directory at a ref"""
+    """List a directory at a ref. A caller naming after or limit gets that page,
+    {"entries", "more"} and "next" where the core names it, which it sends back
+    as after for the page that follows. A caller naming neither, as every
+    caller from before pages, gets the entries as a list, gathered a page at a
+    time, or None for a directory of more than TREE_SERVICE entries: the core
+    refuses to list one that large whole, and its refusal would abort the
+    caller's action."""
     p = params or s
     repo_id = p.get("repo", "")
     ref = p.get("ref", "") or "HEAD"
     path = p.get("path", "") or ""
-    return mochi.git.tree(repo_id, ref, path)
+    after = p.get("after")
+    limit = p.get("limit")
+    if after != None or limit != None:
+        window = tree_window(after if after != None else "", limit)
+        if not window:
+            return None
+        tree = tree_page(repo_id, ref, path, window[0], window[1])
+        if tree == None:
+            return None
+        page = {"entries": tree["entries"] or [], "more": tree["more"]}
+        if tree.get("next"):
+            page["next"] = tree["next"]
+        return page
+    entries = []
+    after = ""
+    for _ in range(TREE_SERVICE // TREE_PAGE + 1):
+        tree = tree_page(repo_id, ref, path, after, TREE_PAGE)
+        if tree == None:
+            return None
+        entries.extend(tree["entries"] or [])
+        if not tree["more"]:
+            return entries
+        if len(entries) >= TREE_SERVICE or not tree["entries"]:
+            return None
+        after = tree.get("next") or tree["entries"][-1]["name"]
+    return None
 
 def service_commits(s, params=None):
     """List commits between two refs"""
@@ -2249,7 +2392,58 @@ def service_merge(s, params=None):
         if response.get("error"):
             return service_refusal(response)
         return response
-    return mochi.git.merge.perform(repo_id, source, target, message, author_name, author_email, method)
+    # As the host's event_merge refuses it: core raises for a method it does
+    # not know, which aborted the calling app's action.
+    if method not in ["merge", "squash", "rebase"]:
+        return service_refusal({"error": "errors.invalid_data", "code": 400})
+    problem = merge_refs(repo_id, source, target)
+    if problem:
+        return service_refusal(problem)
+    answer = mochi.git.merge.perform(repo_id, source, target, message, author_name, author_email, method)
+    problem = merge_refusal(answer)
+    if problem:
+        return service_refusal(problem)
+    return answer
+
+# merge_answers() -> whether core's mochi.git.merge.perform judges the identity
+# it is given (an eighth argument) under the push lock its branch's move holds,
+# and answers a source or target that does not resolve, branches with no
+# history in common and a branch the identity may not write to as {"success":
+# False, "error": key} rather than raising. It shipped in the release that
+# added mochi.lock; an older core refuses an eighth argument rather than
+# ignoring it, so a wrong answer here fails closed.
+def merge_answers():
+    return hasattr(mochi, "lock")
+
+# merge_refs(repo_id, source, target) -> a refusal ({"error", "code"}), or None
+# where source and target are refs, and on a core that raises for either
+# missing (merge_answers), where source names a commit and target a branch: a
+# raise leaves a requester with no answer and aborts a calling app's action.
+def merge_refs(repo_id, source, target):
+    if type(source) != "string" or type(target) != "string" or not valid_ref(source) or not valid_ref(target):
+        return {"error": "errors.invalid_ref", "code": 400}
+    if merge_answers():
+        return None
+    if not commit_sha(repo_id, source):
+        return {"error": "errors.ref_not_found_remote", "code": 404}
+    for branch in mochi.git.branches(repo_id) or []:
+        if branch.get("name") == target:
+            return None
+    return {"error": "errors.ref_not_found_remote", "code": 404}
+
+# merge_refusal(answer) -> the refusal ({"error", "code"}) a requester is told
+# for a merge mochi.git.merge.perform would not make, or None for any other
+# answer, which goes back as it is: a merge made, or its conflicts.
+def merge_refusal(answer):
+    key = answer.get("error") if type(answer) == "dict" else None
+    # label-ok: core's refusals, mapped here to the app's own labels
+    if key in ("errors.source_not_found", "errors.target_not_found"):
+        return {"error": "errors.ref_not_found_remote", "code": 404}
+    if key == "errors.no_common_ancestor":
+        return {"error": "errors.no_common_ancestor", "code": 409}
+    if key == "errors.branch_protected":
+        return {"error": "errors.branch_protected", "code": 403}
+    return None
 
 # Helper functions
 
@@ -2883,20 +3077,31 @@ def event_branches(e):
         e.stream.write({"error": "errors.access_denied", "code": 403})
         return
 
-    # Get branches, the whole list or one part of it
+    # Get branches, the whole list or one part of it. Fault point
+    # "fail/branches": the owner answers as a broken or hostile one may, each
+    # of a comma-separated list: "whole" the whole list without parts, as an
+    # owner from before them; "number" a branch named by a number; "default" a
+    # default branch that is a list.
+    faults = development("fail/branches", "").split(",")
     branches = mochi.git.branches(repo_id) or []
     default = mochi.git.branch.default.get(repo_id)
+    if "default" in faults:
+        default = [default]
     part = e.content("part")
-    if part != None:
+    if part != None and "whole" not in faults:
         if not part_cursor(part, "branches"):
             e.stream.write({"error": "errors.invalid_data", "code": 400})
             return
         branches, next = part_slice(branches, "branches", part)
+        if "number" in faults:
+            branches = list(branches) + [{"name": 5}]
         reply = {"branches": branches, "default": default, "part": part}
         if next:
             reply["next"] = next
         e.stream.write(reply)
         return
+    if "number" in faults:
+        branches = list(branches) + [{"name": 5}]
     e.stream.write({"branches": branches, "default": default})
 
 # Handle P2P request for repository tags
@@ -3034,7 +3239,7 @@ def event_tree(e):
             return
         e.stream.write({"error": "errors.ref_not_found_remote", "code": 404})
         return
-    e.stream.write({"ref": ref, "path": path, "entries": tree["entries"] or [], "more": tree["more"]})
+    e.stream.write(tree_answer(ref, path, tree))
 
 # Handle P2P request for repository blob
 def event_blob(e):
@@ -3250,6 +3455,12 @@ def event_archive(e):
         e.stream.write({"error": "errors.invalid_ref", "code": 400})
         return
 
+    # Fault point "fail/archive": "header" answers a header that is not a
+    # dict, as a broken or hostile owner may.
+    if development("fail/archive", "") == "header":
+        e.stream.write(["not", "a", "header"])
+        return
+
     # A subscriber's request builds the archive here, so it is metered here
     # too: by the repository, since each new identity a peer sends would
     # otherwise bring a clock of its own.
@@ -3308,8 +3519,11 @@ def event_merge(e):
         return
 
     # An event runs as the owner, so core's own check on the target branch
-    # passes here: ask it for the sender instead.
-    if not mochi.git.branch.writable(repo_id, target, requester if mochi.text.valid(requester, "entity") else ""):
+    # passes for it: the merge names the sender, whom core judges under the
+    # lock its move of the branch holds. An older core judges no identity it
+    # is given, so the sender is asked for here, in a call of its own.
+    sender = requester if mochi.text.valid(requester, "entity") else ""
+    if not merge_answers() and not mochi.git.branch.writable(repo_id, target, sender):
         e.stream.write({"error": "errors.branch_protected", "code": 403})
         return
 
@@ -3320,11 +3534,15 @@ def event_merge(e):
         return
     author_name, author_email = merge_author(e.content("author"))
 
-    result = mochi.git.merge.perform(repo_id, source, target, message, author_name, author_email, method)
-    if result == None:
-        e.stream.write({"error": "errors.repositories_service_unavailable", "code": 500})
+    problem = merge_refs(repo_id, source, target)
+    if problem:
+        e.stream.write(problem)
         return
-    e.stream.write(result)
+    if merge_answers():
+        answer = mochi.git.merge.perform(repo_id, source, target, message, author_name, author_email, method, sender)
+    else:
+        answer = mochi.git.merge.perform(repo_id, source, target, message, author_name, author_email, method)
+    e.stream.write(merge_refusal(answer) or answer)
 
 # Whether two branches merge cleanly, asked over P2P by the repositories
 # service of a caller whose server does not hold the repository: the answer

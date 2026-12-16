@@ -100,6 +100,34 @@ describe('useTreeListing', () => {
     expect(result.current.more).toBe(false)
   })
 
+  it("asks for the next page at the server's cursor, unchanged", async () => {
+    get.mockImplementation(
+      async (_url: string, config?: { params?: { after?: string } }) =>
+        config?.params?.after === 'b/'
+          ? { ref: 'main', path: '', entries: [entry('b0')], more: false }
+          : {
+              ref: 'main',
+              path: '',
+              entries: [entry('a'), { ...entry('b'), type: 'tree' }],
+              more: true,
+              next: 'b/',
+            }
+    )
+    const { result } = renderHook(() => useTreeListing('repo', 'main', ''), {
+      wrapper: withQueries,
+    })
+    await waitFor(() => expect(result.current.entries).toHaveLength(2))
+    await act(() => result.current.loadMore())
+    // A folder's cursor ends in "/", where git orders the folder: a bare
+    // name would place a page after a removed folder among the files git
+    // orders between "b" and "b/".
+    expect(get).toHaveBeenLastCalledWith(
+      'tree/main',
+      expect.objectContaining({ params: { after: 'b/' } })
+    )
+    expect(result.current.entries.map((e) => e.name)).toEqual(['a', 'b', 'b0'])
+  })
+
   it('asks for nothing more of a folder listed whole', async () => {
     get.mockResolvedValue({ ref: 'main', path: '', entries: [entry('a')] })
     const { result } = renderHook(() => useTreeListing('repo', 'main', ''), {

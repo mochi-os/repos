@@ -7,6 +7,7 @@ import {
   createAppClient,
   getApiBasepath,
   getAppPath,
+  getDomainEntity,
   getEntityFingerprint,
   isDomainEntityRouting,
   requestHelpers,
@@ -72,10 +73,16 @@ export function repoBasePath(repoId: string): string {
 }
 
 // Where a request goes when the caller names no base: the routed repository's
-// action prefix when the page is inside one, else the app root.
+// action prefix when the page is inside one, else the app root. On a domain
+// route to a repository that is the route's own, whatever the page's path: a
+// whole domain routed to one has its home page at "/", where the path names
+// nothing.
 function computeApiBasepath(
   pathname: string = window.location.pathname
 ): string {
+  if (isDomainEntityRouting() && getDomainEntity()) {
+    return getApiBasepath()
+  }
   const directMatch = pathname.match(/^\/([^/]+)/)
   if (directMatch && isEntityIdentifier(directMatch[1])) {
     return `/${directMatch[1]}/-/`
