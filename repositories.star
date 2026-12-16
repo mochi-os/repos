@@ -385,34 +385,18 @@ TREE_PAGE = 1000
 # entry of its own, which no file system lets run past 4096 bytes.
 TREE_AFTER = 4096
 
-# tree_paged() -> bool: Whether the core lists a directory in pages, which
-# mochi.git.tree's after and limit keywords ask for. They arrived in the same
-# core release as mochi.git.blob.write, so that is what is tested: an older
-# core refuses the keywords, which Starlark cannot catch. On a core that pages,
-# a directory of more than 10,000 entries can only be listed in pages.
-def tree_paged():
-    return hasattr(mochi.git.blob, "write")
-
 # tree_present(repo_id, ref, path) -> bool: Whether ref names a commit holding
-# directory path. One entry is asked for where the core pages, so a directory
-# too large to list whole is not refused.
+# directory path. One entry is asked for, so a directory too large to list
+# whole (core lists more than 10,000 entries only in pages) is not refused.
 def tree_present(repo_id, ref, path):
-    if tree_paged():
-        return mochi.git.tree(repo_id, ref, path, limit=1) != None
-    return mochi.git.tree(repo_id, ref, path) != None
+    return mochi.git.tree(repo_id, ref, path, limit=1) != None
 
 # tree_page(repo_id, ref, path, after, limit) -> dict or None: The entries of
 # directory path after the one named after, at most limit of them in git's
 # order, as {"entries", "more"}, and "next", the cursor the following page
-# starts after, where the core names one; None for a ref or path not found. A
-# core that cannot page answers the whole directory, with no more.
+# starts after, where the core names one; None for a ref or path not found.
 def tree_page(repo_id, ref, path, after, limit):
-    if tree_paged():
-        return mochi.git.tree(repo_id, ref, path, after=after, limit=limit)
-    entries = mochi.git.tree(repo_id, ref, path)
-    if entries == None:
-        return None
-    return {"entries": entries, "more": False}
+    return mochi.git.tree(repo_id, ref, path, after=after, limit=limit)
 
 # tree_answer(ref, path, tree) -> dict: A page of a listing as an action or a
 # peer answers it: next only where the core named it, so a reader asks for the
@@ -596,9 +580,9 @@ PART_GATHERED = 104857600
 # development server (mochi.development.value: "parts/rows" for PART_ROWS,
 # "parts/key" for PART_KEY, "parts/time" for PART_TIME, "parts/gathered" for
 # PART_GATHERED), so a flow can page a small repository without rewriting this
-# file; default everywhere else, and on a core from before it.
+# file; default everywhere else.
 def development(name, default):
-    return mochi.development.value(name, default) if hasattr(mochi, "development") else default
+    return mochi.development.value(name, default)
 
 # part_cursor(value, name) -> bool: whether value is a cursor into list name.
 def part_cursor(value, name):
@@ -1207,7 +1191,7 @@ def action_access_set(a):
     resource = "repository/" + repo["id"]
     granter = a.user.identity.id if a.user and a.user.identity else ""
 
-    if permission == "none" and subject.startswith("@") and hasattr(mochi.access, "replace"):
+    if permission == "none" and subject.startswith("@"):
         # A group's "No access" is its "*" deny, which core takes as a veto
         # over every group's grant on the repository; in one write, so a
         # failure part way cannot leave the group with some of its rules or
@@ -1333,10 +1317,6 @@ def action_branch_create(a):
     # action answers 400.
     if not valid_ref(name) or not valid_ref(source):
         return a.error.label(400, "errors.invalid_ref")
-    # Core refuses a branch the caller may not write by raising, which would
-    # answer 500; ask first so the refusal is a 403 with its reason.
-    if not mochi.git.branch.writable(repo["id"], name):
-        return a.error.label(403, "errors.branch_protected")
 
     result = mochi.git.branch.create(repo["id"], name, source)
     if not result:
@@ -1363,8 +1343,6 @@ def action_branch_delete(a):
     default = mochi.git.branch.default.get(repo["id"])
     if name == default:
         return a.error.label(400, "errors.cannot_delete_the_default_branch")
-    if not mochi.git.branch.writable(repo["id"], name):
-        return a.error.label(403, "errors.branch_protected")
 
     result = mochi.git.branch.delete(repo["id"], name)
     if not result:
@@ -1573,28 +1551,23 @@ def diff_answer(repo_id, parameters):
         answer["partial"] = partial
     return (answer, None)
 
-# commit_range(repo_id, base, head) -> (list, bool or None): The commits head
-# reaches and base does not, oldest first, and whether the list holds only the
-# newest of them; None for that where the core cannot say.
+# commit_range(repo_id, base, head) -> (list, bool): The commits head reaches
+# and base does not, oldest first, and whether the list holds only the newest
+# of them.
 def commit_range(repo_id, base, head):
-    if hasattr(mochi.git.commit, "range"):
-        listed = mochi.git.commit.range(repo_id, base, head)
-        if not listed:
-            return ([], False)
-        return (listed["commits"], listed["partial"])
-    return (mochi.git.commit.between(repo_id, base, head) or [], None)
+    listed = mochi.git.commit.range(repo_id, base, head)
+    if not listed:
+        return ([], False)
+    return (listed["commits"], listed["partial"])
 
 # commit_history(repo_id, ref, path, limit) -> (list or None, bool or None):
 # The commits of ref affecting path, newest first, and whether the walk
-# stopped before searching all of the history; None for that where the core
-# cannot say. The list is None for a ref not found.
+# stopped before searching all of the history; both None for a ref not found.
 def commit_history(repo_id, ref, path, limit):
-    if hasattr(mochi.git.commit, "history"):
-        listed = mochi.git.commit.history(repo_id, ref, path, limit)
-        if listed == None:
-            return (None, None)
-        return (listed["commits"], listed["partial"])
-    return (mochi.git.commit.log(repo_id, ref, path, limit), None)
+    listed = mochi.git.commit.history(repo_id, ref, path, limit)
+    if listed == None:
+        return (None, None)
+    return (listed["commits"], listed["partial"])
 
 # history_answer(ref, path, commits, partial) -> dict: A file history's answer,
 # saying it was cut short where the core can say so.
@@ -1856,15 +1829,8 @@ def action_blob(a):
         "size": blob.get("size", 0),
         "binary": blob.get("binary", False),
         "content": content,
-        "raw": raw_served(),
+        "raw": True,
     }}
-
-# raw_served() -> bool: Whether this server's core writes a file's bytes as
-# the repository holds them (mochi.git.blob.write), so the raw action and the
-# raw event can serve a file for download. A blob answer says so, and the page
-# downloads through them only then; otherwise it saves the text it was given.
-def raw_served():
-    return hasattr(mochi.git.blob, "write")
 
 # The most bytes the name a file is downloaded under keeps: what most file
 # systems hold.
@@ -1931,12 +1897,23 @@ def action_raw(a):
             return a.error.label(head["code"], head["error"])
         if head.get("error"):
             return remote_error(a, head, 404, path=path)
+        # The owner names the file's size before its bytes. The relay is held
+        # to it, so a stream that ends short aborts the download rather than
+        # saving part of the file as all of it, and a file past what is
+        # relayed is refused before a byte is sent.
+        size = head.get("size")
+        if type(size) != "int" or size < 0:
+            s.close()
+            return a.error.label(502, "errors.remote_request_failed")
+        if size > raw_maximum:
+            s.close()
+            return a.error.label(413, "errors.file_too_large", maximum=raw_maximum // (1024 * 1024))
         a.header("Content-Type", "application/octet-stream")
         a.header("Content-Disposition", disposition(raw_name(path)))
-        a.write.stream(s, maximum=raw_maximum)
+        a.write.stream(s, size=size, maximum=raw_maximum)
         return None
 
-    if not raw_served() or not mochi.git.blob.get(repo_id, ref, path):
+    if not mochi.git.blob.get(repo_id, ref, path):
         return a.error.label(404, "errors.file_not_found", path=path)
     # Never a type a browser would show in place: the bytes are whatever was
     # pushed, served from this app's own origin.
@@ -3288,7 +3265,7 @@ def event_blob(e):
         "size": blob.get("size", 0),
         "binary": blob.get("binary", False),
         "content": content,
-        "raw": raw_served(),
+        "raw": True,
     })
 
 # Handle P2P request for one file's bytes: a header message naming the file,
@@ -3320,14 +3297,23 @@ def event_raw(e):
         e.stream.write({"error": "errors.path_is_required", "code": 400})
         return
 
-    # A core that cannot write a file's bytes said so in its blob answers, so
-    # no page asks; one that asks anyway is told the file is not there.
-    blob = mochi.git.blob.get(repo_id, ref, path) if raw_served() else None
+    blob = mochi.git.blob.get(repo_id, ref, path)
     if not blob:
         e.stream.write({"error": "errors.file_not_found", "code": 404})
         return
 
-    e.stream.write({"name": raw_name(path), "size": blob.get("size", 0)})
+    # Fault point "fail/raw": the size the header names is not the file's, as
+    # a broken or hostile owner's may be: "short" names one byte more than is
+    # sent, "huge" more than a relay takes, and "text" a size that is no number.
+    size = blob.get("size", 0)
+    fault = development("fail/raw", "")
+    if fault == "short":
+        size += 1
+    elif fault == "huge":
+        size = raw_maximum + 1
+    elif fault == "text":
+        size = "large"
+    e.stream.write({"name": raw_name(path), "size": size})
     mochi.git.blob.write(repo_id, ref, path, e.stream)
 
 # Handle P2P request for a single commit

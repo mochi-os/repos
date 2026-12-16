@@ -45,10 +45,16 @@ export function PickedBar({
 }) {
   const range = pickedRange(picked, commits)
   if (!range) return null
+  // The arrow is the catalogue's, so a right-to-left language points it the
+  // way its text reads.
+  const base = shortRef(range.base)
+  const head = shortRef(range.head)
   return (
     <div className='flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2'>
       <span className='font-mono text-sm'>
-        {shortRef(range.base)} → {shortRef(range.head)}
+        <Trans>
+          {base} → {head}
+        </Trans>
       </span>
       <div className='flex items-center gap-2'>
         <Button variant='ghost' size='sm' onClick={onClear}>
