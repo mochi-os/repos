@@ -258,20 +258,43 @@ archive_age = 10
 
 # archive_throttled(repo_id, caller) -> bool: Whether an archive of the
 # repository was asked for within archive_age, stamping the request when it was
-# not: by caller, a signed-in caller's identity, or with none by any peer. A
-# peer's request is metered by the repository, not by the identity it sends,
-# which a peer makes at will. A signed-out caller is metered by core, by the
-# network address an app is not told, and core keeps each archive it builds,
-# so a repeat is a file read. Kept in the cache, whose entry age is meant for
-# such bookkeeping, of the account the request works on: the owner's for a
-# peer's request, the caller's own when signed in.
+# not: by caller, a signed-in caller's identity, or the clock a peer's request
+# is metered on (archive_sender), never the identity it sends, which a peer
+# makes at will. A signed-out caller is metered
+# by core, by the network address an app is not told, and core keeps each
+# archive it builds, so a repeat is a file read. Kept in the cache, whose entry
+# age is meant for such bookkeeping, of the account the request works on: the
+# owner's for a peer's request, the caller's own when signed in.
 def archive_throttled(repo_id, caller):
-    name = "throttle/archive/%s/%s" % (repo_id, caller if mochi.text.valid(caller, "entity") else "peers")
+    name = "throttle/archive/%s/%s" % (repo_id, caller)
     age = mochi.cache.age(name)
     if age != None and age < archive_age:
         return True
     mochi.cache.write(name, "")
     return False
+
+# archive_sender(e) -> string: the clock a peer's archive request is metered
+# on (archive_throttled): the network core classes the connection's address
+# under (an IPv4 address or an IPv6 /64), which the identities and peers one
+# host makes share; for a relayed connection, whose address is its relay's,
+# the relay alone, shared by every server behind it, since a peer costs
+# nothing to make and keyed with the sending peer as well each minted peer
+# would bring a clock of its own; and one clock for every peer of the
+# repository where core gives no class, for a sender on this server or a core
+# from before the network header, which ships with mochi.lock. A test sets
+# the development values "network" and "relayed" to stand in for both, on
+# any sender.
+def archive_sender(e):
+    network = development("network", "")
+    relayed = development("relayed", "") == "1"
+    if not network and hasattr(mochi, "lock") and not e.header("local"):
+        network = e.header("network") or ""
+        relayed = e.header("relayed") == "1"
+    if not network:
+        return "peers"
+    if relayed:
+        return "relayed/" + network
+    return "network/" + network
 
 # Minimum gap between unsubscribe replies to one sender - see unsubscribe_stale.
 unsubscribe_stale_age = 3600
@@ -3447,13 +3470,6 @@ def event_archive(e):
         e.stream.write(["not", "a", "header"])
         return
 
-    # A subscriber's request builds the archive here, so it is metered here
-    # too: by the repository, since each new identity a peer sends would
-    # otherwise bring a clock of its own.
-    if archive_throttled(repo_id, ""):
-        e.stream.write({"error": "errors.too_many_requests", "code": 429})
-        return
-
     commits = mochi.git.commit.list(repo_id, ref, 1, 0)
     if not commits:
         # A key, not prose: the subscriber resolves it in its own language. The
@@ -3462,6 +3478,16 @@ def event_archive(e):
         e.stream.write({"error": "errors.ref_not_found_remote", "code": 404})
         return
     sha = commits[0]["sha"]
+
+    # A subscriber's request builds the archive here, so it is metered here
+    # too, once its ref resolves to something to build: by the network it came
+    # from, or its relay (archive_sender), since each new identity or peer
+    # would otherwise bring a clock of its own, and one clock for every peer
+    # would let any reader keep the others refused; that one clock is kept
+    # only where core names no network.
+    if archive_throttled(repo_id, archive_sender(e)):
+        e.stream.write({"error": "errors.too_many_requests", "code": 429})
+        return
 
     # safe_filename, not the raw field: path is strictly validated but falls
     # back to "" for a subscribed or directory-only repository, so base drops
