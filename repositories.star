@@ -296,9 +296,6 @@ def archive_sender(e):
         return "relayed/" + network
     return "network/" + network
 
-# Minimum gap between unsubscribe replies to one sender - see unsubscribe_stale.
-unsubscribe_stale_age = 3600
-
 def remote_field(field, value, fallback):
     if type(value) != "string":
         return fallback
@@ -2946,23 +2943,14 @@ def event_unsubscribe(e):
 # Tell a repository owner to drop this subscriber: subscribe writes the local
 # owner=0 row before notifying the owner, so a missing row in a broadcast
 # handler is a stale roster entry. Headers invert: from=repo, to=subscriber.
-# Answer an update broadcast for a repository we do not hold as a
-# subscription by asking the sender to stop. Nothing here proves we ever
-# subscribed, and it cannot: after a local unsubscribe the row is gone, which
-# is exactly the case this exists for. So the row cannot be the gate, and
-# without one every bogus event a peer sends becomes an outbound message.
-# Throttle per sender instead.
+# Each such event is answered, as feeds, forums and CRM answer theirs: the
+# answer goes only to the sender, one for each event core let it deliver, and
+# a throttle kept per sender would be a row for every id a peer cares to mint.
 def unsubscribe_stale(e):
     repo_id = e.header("from")
     member_id = e.header("to")
     if not repo_id or not member_id:
         return
-    # A key of its own: the bare id is the idle-resync timer for a live
-    # subscription, and this path is by definition not one.
-    throttle = "stale/" + repo_id
-    if mochi.time.now() - mochi.broadcast.seen(throttle) <= unsubscribe_stale_age:
-        return
-    mochi.broadcast.touch(throttle)
     mochi.message.send(headers(member_id, repo_id, "unsubscribe"), {})
 
 def event_update(e):
