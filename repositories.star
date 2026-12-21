@@ -2348,10 +2348,9 @@ def service_can_merge(s, params=None):
     local, peer = service_host(repo_id)
     if not local:
         response = remote_request(repo_id, "merge/check", {"source": source, "target": target}, peer)
-        # The core's own refusal of two branches with no history in common is
-        # an answer, as it is from the local call: errors.no_common_ancestor,
-        # or the raw text cores up to 2.1 give, accepted for one release.
-        if response.get("error") and response.get("error") not in ("errors.no_common_ancestor", "no common ancestor"):  # label-ok: core's refusal code, passed on as an answer
+        # The core's own refusal of two branches with no history in common,
+        # errors.no_common_ancestor, is an answer, as it is from the local call.
+        if response.get("error") and response.get("error") != "errors.no_common_ancestor":  # label-ok: core's refusal code, passed on as an answer
             return service_refusal(response)
         return response
     return mochi.git.merge.check(repo_id, source, target)
