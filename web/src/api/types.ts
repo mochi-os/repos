@@ -149,6 +149,10 @@ export interface TreeResponse {
   // More entries follow, asked for after the last of these. A server that
   // lists a folder whole sends false or nothing.
   more?: boolean
+  // Where the next page starts, sent back unchanged as its after: a
+  // folder's name ends in "/" there. A server from before it sends none, and
+  // the next page is asked for after the last entry's name.
+  next?: string
 }
 
 export interface BlobResponse {

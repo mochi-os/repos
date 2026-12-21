@@ -5,7 +5,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 {
-	"version": "2.101",
+	"version": "2.105",
 	"label": "app.name",
 	"classes": ["repository"],
 	"domains": ["repository"],
@@ -44,7 +44,6 @@
 		"-/subscribe": {"function": "action_subscribe"},
 		"-/unsubscribe": {"function": "action_unsubscribe"},
 		"-/token/create": {"function": "action_token_create"},
-		"-/token/ensure": {"function": "action_token_ensure"},
 		"-/token/list": {"function": "action_token_list"},
 		"-/token/delete": {"function": "action_token_delete"},
 
@@ -58,6 +57,8 @@
 		":repository/-/settings/set": {"function": "action_settings_set"},
 		":repository/-/rename": {"function": "action_rename"},
 		":repository/-/delete": {"function": "action_delete"},
+		":repository/-/users/search": {"function": "action_repository_users_search", "read": true},
+		":repository/-/groups": {"function": "action_repository_groups", "read": true},
 		":repository/-/access": {"function": "action_access_list", "read": true},
 		":repository/-/access/set": {"function": "action_access_set"},
 		":repository/-/access/revoke": {"function": "action_access_revoke"},

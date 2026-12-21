@@ -5,6 +5,7 @@
 import { isNotFound } from '@tanstack/react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  actionAddress,
   anonymousRefusal,
   appBasePath,
   infoRequest,
@@ -25,6 +26,10 @@ vi.mock('@mochi/web', () => ({
   createAppClient: () => ({}),
   getApiBasepath: () => path.api,
   getAppPath: () => path.app,
+  getDomainEntity: () =>
+    path.domain && path.fingerprint
+      ? { id: 'entity', fingerprint: path.fingerprint }
+      : null,
   getEntityFingerprint: () => path.fingerprint,
   isDomainEntityRouting: () => path.domain,
   requestHelpers: {
@@ -54,6 +59,48 @@ function domainRoot() {
   path.app = ''
   path.api = '/-/'
 }
+
+// A whole domain routed to the Chat repository: its home page is "/".
+function wholeDomain() {
+  path.domain = true
+  path.fingerprint = 'Chat12345'
+  path.api = '/-/'
+}
+
+// A request naming no base, as the Files tab's tree/<branch> and the Clone
+// dialog's token/ensure do, and a download link built the same way.
+describe('requests naming no base', () => {
+  afterEach(() => {
+    window.history.replaceState(null, '', '/')
+  })
+
+  it("go to the routed repository's actions at the root of a whole domain routed to it", () => {
+    wholeDomain()
+    window.history.replaceState(null, '', '/')
+    // "/" names nothing: tree/main went to "/tree/main", which the
+    // repository's page route answered with the page.
+    expect(actionAddress('tree/main')).toBe('/-/tree/main')
+  })
+
+  it('go there from a page below that root', () => {
+    wholeDomain()
+    window.history.replaceState(null, '', '/blob/main/readme.md')
+    expect(actionAddress('tree/main')).toBe('/-/tree/main')
+  })
+
+  it("go to an entity domain route's actions", () => {
+    chatRoute()
+    window.history.replaceState(null, '', '/chat')
+    expect(actionAddress('tree/main')).toBe('/chat/-/tree/main')
+  })
+
+  it("go to the repository's actions on the app path", () => {
+    window.history.replaceState(null, '', '/repositories/va7kZSfKM')
+    expect(actionAddress('tree/main')).toBe(
+      '/repositories/va7kZSfKM/-/tree/main'
+    )
+  })
+})
 
 // With no account to list repositories for, core answers an anonymous
 // visitor's class-level request with 401. On the app's own path that visitor

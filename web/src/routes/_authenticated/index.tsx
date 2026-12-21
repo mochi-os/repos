@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   createFileRoute,
@@ -51,11 +51,7 @@ import type {
 } from '@/api/types'
 import { serverHost } from '@/lib/validation'
 import { useSidebarContext } from '@/context/sidebar-context'
-import {
-  getLastRepo,
-  clearLastRepo,
-  setLastRepo,
-} from '@/hooks/use-repos-storage'
+import { getLastRepo, clearLastRepo } from '@/hooks/use-repos-storage'
 import {
   repoInfoQuery,
   useSubscribe,
@@ -186,11 +182,6 @@ function RepositoryListPage({ repositories }: RepositoryListPageProps) {
   const [unsubscribeId, setUnsubscribeId] = useState<string | null>(null)
   const isLoggedIn = useAuthStore((s) => s.isAuthenticated)
   const domainRouted = useMemo(() => isDomainEntityRouting(), [])
-
-  // Store "all repositories" as the last location (authenticated users only)
-  useEffect(() => {
-    if (isLoggedIn) setLastRepo(null)
-  }, [isLoggedIn])
 
   const sortedRepositories = useMemo(
     () =>

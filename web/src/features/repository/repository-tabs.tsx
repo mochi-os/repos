@@ -33,7 +33,7 @@ import {
 } from '@mochi/web'
 import { Check, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react'
 import endpoints from '@/api/endpoints'
-import { reposRequest, appBasePath, repoBasePath } from '@/api/request'
+import { reposRequest, repoBasePath } from '@/api/request'
 import { DISALLOWED_NAME_CHARS, isValidPath } from '@/lib/validation'
 import { useTreeListing, useBranches, repoKeys } from '@/hooks/use-repository'
 import { RefSelector } from '@/components/ref-selector'
@@ -767,7 +767,7 @@ export function GeneralSettingsTab({
   )
 }
 
-function AccessSettingsTab({ repoId }: { repoId: string }) {
+export function AccessSettingsTab({ repoId }: { repoId: string }) {
   const { t } = useLingui()
   const REPO_ACCESS_LEVELS = useRepoAccessLevels()
   const [rules, setRules] = useState<AccessRule[]>([])
@@ -776,24 +776,24 @@ function AccessSettingsTab({ repoId }: { repoId: string }) {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [userSearchQuery, setUserSearchQuery] = useState('')
 
-  // User search - use class-level endpoint
+  // People and groups to grant to, asked of the repository, which answers
+  // them on its own domain as on the app's path.
   const { data: userSearchData, isLoading: userSearchLoading } = useQuery({
-    queryKey: ['users', 'search', userSearchQuery],
+    queryKey: ['users', 'search', repoId, userSearchQuery],
     queryFn: () =>
       reposRequest.get<{ results: Array<{ id: string; name: string }> }>(
-        endpoints.users.search,
-        { baseURL: appBasePath(), params: { q: userSearchQuery } }
+        endpoints.repo.users,
+        { baseURL: repoBasePath(repoId), params: { q: userSearchQuery } }
       ),
     enabled: userSearchQuery.length >= 1,
   })
 
-  // Groups - use class-level endpoint
   const { data: groupsData } = useQuery({
-    queryKey: ['groups', 'list'],
+    queryKey: ['groups', 'list', repoId],
     queryFn: () =>
       reposRequest.get<{ groups: Array<{ id: string; name: string }> }>(
-        endpoints.groups.list,
-        { baseURL: appBasePath() }
+        endpoints.repo.groups,
+        { baseURL: repoBasePath(repoId) }
       ),
   })
 

@@ -18,6 +18,7 @@ import { FolderGit2, Plus, Search } from 'lucide-react'
 import { SidebarProvider, useSidebarContext } from '@/context/sidebar-context'
 import { useRepoInfo, repoKeys } from '@/hooks/use-repository'
 import { CreateRepositoryDialog } from '@/features/repository/create-repository-dialog'
+import { setLastRepo } from '@/hooks/use-repos-storage'
 
 function RepositoriesLayoutInner() {
   const { t } = useLingui()
@@ -39,9 +40,11 @@ function RepositoriesLayoutInner() {
 
   // Handle "All repositories" click - navigate and refresh the list
   const handleAllReposClick = useCallback(() => {
+    // Picking All repositories makes it what the app opens on.
+    if (isLoggedIn) setLastRepo(null)
     queryClient.invalidateQueries({ queryKey: repoKeys.info() })
     navigate({ to: '/' })
-  }, [queryClient, navigate])
+  }, [isLoggedIn, queryClient, navigate])
 
   const sidebarData: SidebarData = useMemo(() => {
     // Sort repositories alphabetically by name
@@ -53,6 +56,11 @@ function RepositoriesLayoutInner() {
     const repoItems: NavItem[] = sortedRepos.map((repo) => ({
       title: repo.name,
       url: domainRouted && repo.path ? '/' + repo.path : '/' + repo.fingerprint,
+      // Picking a repository here makes it the one the app opens on;
+      // opening it from a link does not.
+      onSelect: () => {
+        if (isLoggedIn) setLastRepo(repo.fingerprint || repo.id)
+      },
       icon: FolderGit2,
     }))
 
