@@ -172,7 +172,15 @@ export const reposRequest = {
     config?: Omit<HttpRequestConfig, 'url' | 'method' | 'responseType'>
   ): Promise<void> => {
     const response = await client.request<Blob>( // method-ok: reposRequest.download itself; the gate scans its callers
-      withBase({ ...config, method: 'GET', url, responseType: 'blob' as const })
+      // No timeout unless the caller sets one: a large archive takes longer
+      // than the client's own 30 seconds.
+      withBase({
+        timeout: 0,
+        ...config,
+        method: 'GET',
+        url,
+        responseType: 'blob' as const,
+      })
     )
     const cd = response.headers['content-disposition'] as string | undefined
     const match = cd?.match(/filename="?([^";]+)"?/)
