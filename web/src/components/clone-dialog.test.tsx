@@ -17,13 +17,14 @@ import { CloneDialog } from './clone-dialog'
 
 const state = vi.hoisted(() => ({
   post: vi.fn(),
+  tokens: vi.fn(),
   signed: true,
 }))
 
 vi.mock('@/api/request', () => ({
   reposRequest: {
     post: (url: string, body: unknown) => state.post(url, body),
-    get: () => Promise.resolve({ tokens: [] }),
+    get: () => state.tokens(),
   },
 }))
 vi.mock('@mochi/web', async (original) => ({
@@ -35,7 +36,11 @@ vi.mock('@mochi/web', async (original) => ({
 
 function show(allowRead?: boolean) {
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
       <I18nProvider i18n={i18n}>
         <CloneDialog
           repoPath='chat'
@@ -58,6 +63,7 @@ beforeEach(() => {
   i18n.activate('en')
   state.signed = true
   state.post.mockReset().mockResolvedValue({ token: 'secret' })
+  state.tokens.mockReset().mockResolvedValue({ tokens: [] })
   window.history.replaceState(null, '', '/repositories/yUVSR7upX')
 })
 
@@ -132,5 +138,17 @@ describe('The Clone dialog', () => {
     expect(
       screen.queryByRole('button', { name: 'Clone with a token' })
     ).toBeNull()
+  })
+
+  it('says the tokens failed to load and offers to try again, rather than that there are none', async () => {
+    state.tokens.mockRejectedValueOnce(new Error('tokens are down'))
+    show(true)
+    await command()
+    fireEvent.click(screen.getByRole('button', { name: 'Manage tokens' }))
+    expect(await screen.findByText('tokens are down')).toBeTruthy()
+    expect(screen.queryByText('No tokens yet.')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText('No tokens yet.')).toBeTruthy()
   })
 })
