@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { createFileRoute } from '@tanstack/react-router'
 import { t } from '@lingui/core/macro'
-import { GeneralError } from '@mochi/web'
+import { FullscreenRouteError } from '@mochi/web'
 import { reposRequest, repoBasePath } from '@/api/request'
 import type { InfoResponse } from '@/api/types'
 import {
@@ -74,7 +74,7 @@ export const Route = createFileRoute('/_authenticated/$repoId')({
     return { ...info, repoId }
   },
   component: RepositoryPage,
-  errorComponent: ({ error }) => <GeneralError error={error} />,
+  errorComponent: FullscreenRouteError,
 })
 
 function RepositoryPage() {

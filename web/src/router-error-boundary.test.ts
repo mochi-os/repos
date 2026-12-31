@@ -8,11 +8,30 @@
 // in lib/web; what is guarded here is that this app still passes the option.
 // main.tsx renders on import, so it is read rather than imported. Vitest runs
 // from the package root, so the path is resolved from there.
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { describe, it, expect } from 'vitest'
 
 describe('app router', () => {
+  it('uses a retry-aware error boundary on authenticated routes', async () => {
+    const root = path.resolve(process.cwd(), 'src/routes/_authenticated')
+    const files = await readdir(root, { recursive: true })
+    const routes = files.filter(
+      (file) => file.endsWith('.tsx') && !file.endsWith('.test.tsx')
+    )
+    const overrides = await Promise.all(
+      routes.map(async (route) => {
+        const source = await readFile(path.join(root, route), 'utf8')
+        const override = source.match(/errorComponent:\s*([^,\s]+)/)?.[1]
+        return override &&
+          !['RouteError', 'FullscreenRouteError'].includes(override)
+          ? route
+          : null
+      })
+    )
+    expect(overrides.filter(Boolean)).toEqual([])
+  })
+
   it('gives every route its own error boundary', async () => {
     const source = await readFile(
       path.resolve(process.cwd(), 'src/main.tsx'),

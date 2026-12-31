@@ -22,12 +22,12 @@ import {
   PageHeader,
   usePageTitle,
   useAuthStore,
-  GeneralError,
   toastAction,
   getErrorMessage,
   naturalCompare,
   isDomainEntityRouting,
   shellNavigateTop,
+  FullscreenRouteError,
 } from '@mochi/web'
 import {
   Plus,
@@ -135,7 +135,7 @@ export const Route = createFileRoute('/_authenticated/')({
     return info
   },
   component: IndexPage,
-  errorComponent: ({ error }) => <GeneralError error={error} />,
+  errorComponent: FullscreenRouteError,
 })
 
 function IndexPage() {

@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useLingui } from '@lingui/react/macro'
-import { Main, usePageTitle, GeneralError } from '@mochi/web'
+import { Main, usePageTitle, FullscreenRouteError } from '@mochi/web'
 import { reposRequest, repoBasePath } from '@/api/request'
 import type { InfoResponse } from '@/api/types'
 import {
@@ -46,7 +46,7 @@ export const Route = createFileRoute('/_authenticated/$repoId_/commits')({
     return { ...info, repoId: params.repoId }
   },
   component: CommitsPage,
-  errorComponent: ({ error }) => <GeneralError error={error} />,
+  errorComponent: FullscreenRouteError,
 })
 
 function CommitsPage() {
