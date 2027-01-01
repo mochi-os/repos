@@ -15,6 +15,7 @@ import {
   I18nProvider,
   startRoutePrefetch,
   RouteError,
+  FirstLoad,
   type Catalogs,
 } from '@mochi/web'
 // Generated Routes
@@ -194,6 +195,7 @@ const router = createRouter({
   routeTree,
   context: { queryClient },
   basepath: getAppBasepath(),
+  InnerWrap: FirstLoad,
   defaultPreload: false,
   defaultErrorComponent: RouteError,
 })
