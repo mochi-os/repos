@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
   Button,
+  GeneralError,
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
@@ -131,7 +132,12 @@ export function CloneDialog({
     return `git clone ${url.toString()} ${cloneTarget(repoPath)}`
   }
 
-  const { data: tokensData, isLoading: tokensLoading } = useQuery({
+  const {
+    data: tokensData,
+    isLoading: tokensLoading,
+    error: tokensError,
+    refetch: refetchTokens,
+  } = useQuery({
     queryKey: ['tokens'],
     queryFn: async () => {
       return await reposRequest.get<TokenListResponse>('token/list')
@@ -388,6 +394,14 @@ export function CloneDialog({
                   <Skeleton className='h-12 w-full' />
                   <Skeleton className='h-12 w-full' />
                 </div>
+              ) : tokensError && !tokensData ? (
+                // A failed load is not a user without tokens.
+                <GeneralError
+                  error={tokensError}
+                  minimal
+                  mode='inline'
+                  reset={() => void refetchTokens()}
+                />
               ) : tokens.length === 0 ? (
                 <p className='text-muted-foreground py-4 text-center text-sm'>
                   <Trans>No tokens yet.</Trans>

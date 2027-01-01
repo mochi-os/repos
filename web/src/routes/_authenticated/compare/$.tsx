@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { createFileRoute } from '@tanstack/react-router'
-import { GeneralError } from '@mochi/web'
+import { FullscreenRouteError } from '@mochi/web'
 import { compareSearch } from '@/lib/diff-options'
 import { loadCompare } from '@/features/repository/loaders'
 import { ComparePage } from '@/features/repository/pages'
@@ -18,7 +18,7 @@ export const Route = createFileRoute('/_authenticated/compare/$')({
       search: compareSearch(location.search),
     }),
   component: Page,
-  errorComponent: ({ error }) => <GeneralError error={error} />,
+  errorComponent: FullscreenRouteError,
 })
 
 function Page() {
